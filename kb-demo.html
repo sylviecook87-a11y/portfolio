@@ -1,0 +1,3451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外贸产品资料知识库 · RAG Demo</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#1d4ed8; --brand-soft:#eef2ff;
+    --ok:#0f7b4f; --ok-bg:#eaf7f0; --warn:#b45309; --warn-bg:#fef4e6;
+    --err:#b91c1c; --err-bg:#fdecec; --chip:#f1f3f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.6}
+  .topbar{display:flex;align-items:center;gap:12px;background:#111827;color:#fff;padding:12px 20px}
+  .topbar h1{font-size:16px;margin:0;font-weight:600}
+  .topbar .tag{font-size:11px;background:#374151;color:#cbd5e1;padding:3px 9px;border-radius:20px}
+  .topbar .spacer{flex:1}
+  .topbar .warn-tag{font-size:11px;background:#7c2d12;color:#fed7aa;padding:4px 10px;border-radius:6px}
+  .layout{display:flex;min-height:calc(100vh - 48px)}
+  .side{width:260px;background:#f0f2f6;border-right:1px solid var(--line);padding:16px;flex-shrink:0}
+  .side h3{font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:4px 0 10px}
+  .nav-btn{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;padding:9px 11px;border-radius:8px;cursor:pointer;text-align:left;color:#374151;font-size:13.5px;margin-bottom:3px}
+  .nav-btn:hover{background:#e4e8f0}
+  .nav-btn.active{background:var(--brand);color:#fff}
+  .prod-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:8px;cursor:pointer}
+  .prod-card:hover{border-color:var(--brand)}
+  .prod-card b{font-size:12.5px;display:block}
+  .prod-card span{font-size:11px;color:var(--muted)}
+  .main{flex:1;min-width:0;padding:22px 26px;max-width:1000px}
+  .view{display:none}
+  .view.active{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  h2{font-size:19px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  .hint{background:var(--brand-soft);border:1px solid #dbe4ff;color:#1e3a8a;padding:10px 14px;border-radius:8px;font-size:12.5px;margin-bottom:16px}
+  /* chat */
+  .chat-box{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+  .msgs{padding:18px;max-height:56vh;overflow:auto;min-height:280px}
+  .msg{margin-bottom:18px}
+  .msg .who{font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .bubble{max-width:94%;padding:11px 14px;border-radius:10px;white-space:pre-wrap}
+  .user .bubble{background:var(--brand);color:#fff;margin-left:auto}
+  .bot .bubble{background:#f7f8fa;border:1px solid var(--line)}
+  .steps{margin-top:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12.5px}
+  .steps summary{cursor:pointer;padding:8px 12px;background:#fafbfc;color:#374151;font-weight:600}
+  .steps .body{padding:10px 12px}
+  .chunk{border-left:3px solid var(--brand);background:#f8fafc;padding:7px 10px;margin-bottom:7px;border-radius:0 6px 6px 0}
+  .chunk .meta{font-size:11px;color:var(--brand);font-weight:600;margin-bottom:2px}
+  .chunk .txt{color:#374151;font-size:12px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f3f4f6;font-weight:600}
+  .src{font-size:11px;color:var(--muted)}
+  .notfound{background:var(--err-bg);color:var(--err);border:1px solid #fecaca;padding:10px 13px;border-radius:8px;font-weight:600}
+  .verify{background:var(--warn-bg);color:var(--warn);border:1px solid #fde3b3;padding:8px 12px;border-radius:8px;font-size:12px;margin-top:8px}
+  .conflict{background:var(--warn-bg);border:1px solid #fde3b3;color:#7c3a12;padding:8px 12px;border-radius:8px;font-size:12px;margin-top:8px}
+  .composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fafbfc}
+  .composer input{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;outline:none}
+  .composer input:focus{border-color:var(--brand)}
+  button.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:0 18px;cursor:pointer;font-size:13px;font-weight:600}
+  button.btn:hover{background:#1e40af}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .chip{background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:11.5px;cursor:pointer;color:#374151}
+  .chip:hover{border-color:var(--brand);color:var(--brand)}
+  /* KB cards */
+  .kb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .pill{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:20px;margin-left:5px}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .pill.todo{background:var(--warn-bg);color:var(--warn)}
+  .pill.none{background:var(--err-bg);color:var(--err)}
+  .kv td:first-child{width:150px;color:var(--muted);font-weight:600;background:#fafbfc}
+  .flag{color:var(--warn);font-size:11.5px}
+  /* test */
+  .stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 18px;min-width:110px}
+  .stat b{font-size:22px;display:block}
+  .stat span{font-size:11px;color:var(--muted)}
+  .pass{color:var(--ok)} .fail{color:var(--err)}
+  /* gap */
+  .gap-item{border-left:4px solid var(--warn);background:#fff;padding:10px 14px;margin-bottom:9px;border-radius:0 8px 8px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .gap-item b{display:block;font-size:13px}
+  .gap-item span{font-size:12px;color:var(--muted)}
+  .foot{color:var(--muted);font-size:11px;text-align:center;padding:18px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📚 外贸产品资料知识库</h1>
+  <span class="tag">RAG Demo · 单文件离线版 · 可静态托管</span>
+  <span class="spacer"></span>
+  <span class="warn-tag">⚠ 仅供学习 · 所有结果须人工复核 · 不自动报价</span>
+</div>
+<div class="layout">
+  <aside class="side">
+    <h3>功能</h3>
+    <button class="nav-btn active" data-view="chat">💬 检索问答</button>
+    <button class="nav-btn" data-view="kb">🗂 知识库浏览</button>
+    <button class="nav-btn" data-view="test">🧪 测试记录</button>
+    <button class="nav-btn" data-view="gap">🔍 数据缺口</button>
+    <button class="nav-btn" data-view="gloss">📖 合规口径</button>
+    <h3 style="margin-top:18px">已入库产品（17）</h3>
+    <div id="prodList"></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:12px">素材来自脱敏后的项目 Excel，已移除客户、价格、联系人等内部信息。</p>
+  </aside>
+
+  <main class="main">
+    <!-- 问答 -->
+    <section class="view active" id="view-chat">
+      <div class="card">
+        <h2>检索问答</h2>
+        <p class="sub">输入产品名称或型号提问。系统按「检索片段 → 读取来源 → 生成双语答案 → 标注引用」流程运行；资料里没有的信息会明确回答 Not found。</p>
+        <div class="hint">💡 这是本地演示：检索用关键词 + n-gram 相似度模拟「混合检索」，答案由命中片段直接抽取（不调用大模型、不编造）。真实项目请替换为 Dify + Embedding + 向量库。</div>
+        <div class="chat-box">
+          <div class="msgs" id="msgs">
+            <div class="msg bot"><div class="who">助手</div><div class="bubble">你好！我已载入 17 款脱敏产品资料，并附通用合规口径字典。试着问我材质、尺寸、认证、包装、HS 编码等问题。。试着问我材质、尺寸、认证、包装等问题，或点击下面的示例问题。</div></div>
+          </div>
+          <div class="chips" id="chips" style="padding:0 12px 10px"></div>
+          <div class="composer">
+            <input id="q" placeholder="例如：水平尺的材质是什么？ / What is the carton size?" onkeydown="if(event.key==='Enter')send()">
+            <button class="btn" onclick="send()">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 知识库 -->
+    <section class="view" id="view-kb">
+      <div class="card">
+        <h2>知识库浏览</h2>
+        <p class="sub">下列为切片入库前的结构化底稿。每个字段都带来源（文件名 · Sheet · Field）；空值标记 Not specified，待确认项单独提示。</p>
+        <div id="kbContent"></div>
+      </div>
+    </section>
+
+    <!-- 测试 -->
+    <section class="view" id="view-test">
+      <div class="card">
+        <h2>测试用例与记录</h2>
+        <p class="sub">30 条测试用例，覆盖正常检索、双语输出、引用核对、越权信息（文档中没有）与冲突检测。点击运行查看逐条结果。</p>
+        <div class="stat-row" id="testStats"></div>
+        <button class="btn" onclick="runTests()">▶ 运行全部测试</button>
+        <div id="testResults" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- 缺口 -->
+    <section class="view" id="view-gap">
+      <div class="card">
+        <h2>数据缺口清单</h2>
+        <p class="sub">依据 product_list.json 及本轮新增脱敏资料（共 17 款）逐字段核验，以下是搭建正式知识库前仍需补充的信息。demo 已用「Not specified / 待工厂确认」占位，不会自行编造。</p>
+        <div id="gapContent"></div>
+      </div>
+    </section>
+
+    <!-- 合规口径 -->
+    <section class="view" id="view-gloss">
+      <div class="card">
+        <h2>通用合规与外贸口径</h2>
+        <p class="sub">来自「重要信息」中 7 份通用字典的脱敏整理，供业务员查询认证、包装方式、产品分类、测试项目与电池型号。此视图为参考资料，不参与产品检索问答。</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <input id="gq" placeholder="输入关键词筛选，如 GS、彩盒、EN71、AAA" oninput="renderGloss()" style="flex:1;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;outline:none">
+          <select id="gcat" onchange="renderGloss()" style="border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;background:#fff"><option value="all">全部类别</option><option>认证类型</option><option>包装方式</option><option>产品类别</option><option>测试项目</option><option>电池类型</option></select>
+        </div>
+        <div id="glossContent"></div>
+      </div>
+    </section>
+
+    <div class="foot">外贸产品资料知识库 Demo · 数据已脱敏 · 结果须人工复核</div>
+  </main>
+</div>
+<script>
+/* ============================================================
+   外贸产品资料知识库 · RAG Demo
+   纯前端、零依赖、离线可运行。
+   流程：检索片段 → 读取来源 → 双语答案 → 标注引用 → 人工校验
+   说明：检索用「关键词 + 字符 n-gram 相似度」模拟混合检索；
+         答案由命中片段直接抽取，不调用大模型、不编造。
+   ============================================================ */
+
+const SOURCE_FILES = {
+  L: "水平尺 Project 555121-HNK1.xlsx（脱敏）",
+  S: "垫块 Project 560511-HNK1.xlsx（脱敏）",
+  H: "多功能锤 Project 557214-HNK1.xlsx（脱敏）"
+};
+
+// status: ok=资料明确 / todo=待工厂确认 / none=原文为空(Not specified)
+const PRODUCTS = [
+  {
+    "id": "555121-HNK1",
+    "name": "Spirit level Best 25 cm",
+    "nameZh": "水平尺 25 cm",
+    "aliases": [
+      "水平尺",
+      "水平仪",
+      "气泡尺",
+      "spirit level",
+      "best spirit level",
+      "water level",
+      "555121",
+      "545684",
+      "25 cm"
+    ],
+    "quality": "待确认(认证/箱规)",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "555121-HNK1 | Model: 555121-HNK1 / 545684",
+        "zh": "555121-HNK1 ｜ 旧编号 545684",
+        "status": "ok",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Aluminum 1050A; ABS end caps; PMMA vial block",
+        "zh": "1050A 铝合金；ABS 端盖；PMMA 水准泡块",
+        "status": "ok",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "253 x 50 x 25 mm",
+        "zh": "253 × 50 × 25 毫米",
+        "status": "ok",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "254 g",
+        "zh": "254 克",
+        "status": "ok",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：0.254 kg"
+      },
+      {
+        "key": "spec",
+        "label": "厚度规格",
+        "labelEn": "Thickness",
+        "en": "min 1.8 mm",
+        "zh": "最薄 1.8 毫米",
+        "status": "ok",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "Material Thickness"
+        ]
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "1",
+        "zh": "每箱 1 件",
+        "status": "ok",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "无（原文未列认证）",
+        "zh": "无（原文未列认证）",
+        "status": "none",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "型号列含两个编号（555121-HNK1 / 545684），需确认以哪个为准；认证原文未列，按「无」处理；仅有装箱数 1，无外箱尺寸。",
+        "zh": "型号列含两个编号（555121-HNK1 / 545684），需确认以哪个为准；认证原文未列，按「无」处理；仅有装箱数 1，无外箱尺寸。",
+        "status": "ok",
+        "src": [
+          "水平尺 Project 555121-HNK1.xlsx",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "560511-HNK1",
+    "name": "Spacers for laminate & parquet flooring (set of 4)",
+    "nameZh": "地板垫块 4件套",
+    "aliases": [
+      "垫块",
+      "地板垫块",
+      "间隔块",
+      "spacer",
+      "spacers",
+      "laminate",
+      "parquet",
+      "flooring",
+      "560511"
+    ],
+    "quality": "待确认(认证/彩盒/保修)",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "560511-HNK1 | Model: 560511-HNK1",
+        "zh": "560511-HNK1",
+        "status": "ok",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "PA6",
+        "zh": "PA6（尼龙 6）",
+        "status": "ok",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "89 x 45 x 30 mm",
+        "zh": "89 × 45 × 30 毫米",
+        "status": "ok",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "220 g/套; 55 g/个",
+        "zh": "220 克/套；55 克/个",
+        "status": "ok",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：0.22 kg"
+      },
+      {
+        "key": "spec",
+        "label": "厚度规格",
+        "labelEn": "Thickness",
+        "en": "3.5 mm",
+        "zh": "材料厚度 3.5 毫米",
+        "status": "ok",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "Material Thickness"
+        ]
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "4",
+        "zh": "每套 4 件（彩盒待确认）",
+        "status": "ok",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "无（原文未列认证）",
+        "zh": "无（原文未列认证）",
+        "status": "none",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "认证原文未列，按「无」处理；重量有两种口径（220 g/套、55 g/个），净重按整套取值；彩盒、保修待确认。",
+        "zh": "认证原文未列，按「无」处理；重量有两种口径（220 g/套、55 g/个），净重按整套取值；彩盒、保修待确认。",
+        "status": "ok",
+        "src": [
+          "垫块 Project 560511-HNK1.xlsx",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "557214-HNK1",
+    "name": "Hammer multi-tool 11 in 1",
+    "nameZh": "多功能锤 11合1",
+    "aliases": [
+      "多功能锤",
+      "锤子",
+      "万能锤",
+      "hammer",
+      "multi-tool",
+      "multitool",
+      "11 in 1",
+      "557214",
+      "527948"
+    ],
+    "quality": "待确认(包装数冲突)",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "557214-HNK1 | Model: 557214-HNK1 / 527948",
+        "zh": "557214-HNK1 ｜ 旧编号 527948",
+        "status": "ok",
+        "src": [
+          "多功能锤 Project 557214-HNK1.xlsx",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Stainless steel 420 Ti-coated; 20Cr13; 30Cr13; PP+TPE; 600D polyester",
+        "zh": "420 钛涂层不锈钢；20Cr13；30Cr13；PP+TPE；600D 涤纶",
+        "status": "ok",
+        "src": [
+          "多功能锤 Project 557214-HNK1.xlsx",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "150 x 70 x 21 mm",
+        "zh": "150 × 70 × 21 毫米",
+        "status": "ok",
+        "src": [
+          "多功能锤 Project 557214-HNK1.xlsx",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "250 g",
+        "zh": "250 克",
+        "status": "ok",
+        "src": [
+          "多功能锤 Project 557214-HNK1.xlsx",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：0.25 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "8 (Assortment=10, 冲突)",
+        "zh": "8 件（Assortment=10 的记录已作废，装箱数确认 8）",
+        "status": "ok",
+        "src": [
+          "多功能锤 Project 557214-HNK1.xlsx",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "GRS, RCS (except USA)",
+        "zh": "GRS、RCS（美国除外）",
+        "status": "ok",
+        "src": [
+          "多功能锤 Project 557214-HNK1.xlsx",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "多功能锤 Project 557214-HNK1.xlsx",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "多功能锤 Project 557214-HNK1.xlsx",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "装箱数已确认：8（Assortment=10 的记录作废）；材质含多个钢号，原文未标注对应部件。",
+        "zh": "装箱数已确认：8（Assortment=10 的记录作废）；材质含多个钢号，原文未标注对应部件。",
+        "status": "ok",
+        "src": [
+          "多功能锤 Project 557214-HNK1.xlsx",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "568151",
+    "name": "Knee Pad Best",
+    "nameZh": "护膝 Best",
+    "aliases": [
+      "护膝",
+      "knee pad",
+      "knee pad best",
+      "568151",
+      "护具"
+    ],
+    "quality": "已确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "568151 | Model: 568151",
+        "zh": "568151",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry - 568151 Knee Pad Best.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Inner padding: 1680D polyester (GRS), gel, EVA; Outer shell: PE PP; Protective cap: Rubber (PVC to be defined). Raw material composition: 100 polyester PP",
+        "zh": "内衬：1680D 涤纶（GRS）、凝胶、EVA；外壳：PE PP；保护盖：橡胶（PVC 待定）；原料成分：100% 涤纶 PP",
+        "status": "todo",
+        "src": [
+          "RFQ Enquiry - 568151 Knee Pad Best.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "Overall: 170 x 190 x 360 mm (L x W x D)",
+        "zh": "整体：170 × 190 × 360 毫米（长 × 宽 × 高）",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry - 568151 Knee Pad Best.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Total: 1200 g/set; PVC cap: 2.8 g/each; Inner padding: 200 g/each (thickness 25 mm); Gel: 40 g/each; Outer shell: 225 g/each",
+        "zh": "总计 1200 克/套；PVC 盖 2.8 克/个；内衬 200 克/个（厚 25 毫米）；凝胶 40 克/个；外壳 225 克/个",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry - 568151 Knee Pad Best.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：1.2 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Special Packaging: Windowed color box; pcs per Master carton: 4; Out carton size: 28 x 35 x 32 cm; NW/GW: 2/2.5 kg",
+        "zh": "开窗彩盒；每箱 4 件；外箱 28 × 35 × 32 厘米；净/毛重 2/2.5 千克",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry - 568151 Knee Pad Best.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "GS, CE; GRS (excluding the U.S.); TUV Rheinland certified; PPE Category II; DIN EN 14404",
+        "zh": "GS、CE；GRS（美国除外）；TÜV 莱茵认证；PPE II 类；DIN EN 14404",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry - 568151 Knee Pad Best.md",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry - 568151 Knee Pad Best.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "RFQ Enquiry - 568151 Knee Pad Best.md",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "材质中 PVC 标注 to be defined，未最终确定；Overall 170×190×360 mm 与 Out carton 28×35×32 cm 为不同口径，引用时须区分。",
+        "zh": "材质中 PVC 标注 to be defined，未最终确定；Overall 170×190×360 mm 与 Out carton 28×35×32 cm 为不同口径，引用时须区分。",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry - 568151 Knee Pad Best.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2707-2070",
+    "name": "Deck Drilling Kit",
+    "nameZh": "甲板钻孔套件",
+    "aliases": [
+      "甲板钻孔",
+      "deck drilling",
+      "drilling kit",
+      "钻孔套装",
+      "2070"
+    ],
+    "quality": "待确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "2707-2070 | Model: not specified",
+        "zh": "原厂编号未提供（SKU 2707-2070 为询价单号，待确认）",
+        "status": "ok",
+        "src": [
+          "2707_2070 Enquiry Deck Drilling Kit.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Drill guide housing: Glass fiber reinforced nylon (GF Nylon); Embedded metal insert: 45# carbon steel; Adjustment knob assembly: PP + carbon steel set screw; HSS twist drill bit: HSS 4241, fully ground bright finish, 118 degree point angle; Drill chuck holder: Nylon + aluminum alloy; Rear shank: 45# carbon steel; 2 mm Hex pin wrench: CRV",
+        "zh": "钻孔导向壳：玻纤增强尼龙；嵌入金属件：45# 碳钢；调节旋钮：PP + 碳钢紧定螺钉；HSS 麻花钻：HSS 4241 全磨亮面 118° 顶角；钻夹头座：尼龙 + 铝合金；后柄：45# 碳钢；2 mm 内六角扳手：铬钒钢",
+        "status": "ok",
+        "src": [
+          "2707_2070 Enquiry Deck Drilling Kit.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "21.5 L x 7 W x 6.5 H cm",
+        "zh": "21.5 × 7 × 6.5 厘米（长 × 宽 × 高）",
+        "status": "ok",
+        "src": [
+          "2707_2070 Enquiry Deck Drilling Kit.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "0.27 kg",
+        "zh": "0.27 千克",
+        "status": "ok",
+        "src": [
+          "2707_2070 Enquiry Deck Drilling Kit.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：0.27 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Folding box; Recycled cardboard GD2/GT1/GT2 or FSC certified GC1/GC2, min 350 g/sqm, 4C offset; pcs per Master carton: 6; Out carton size: 22.5 x 15 x 22 cm; NW/GW: 1.8/2.8 kg",
+        "zh": "折叠盒；再生纸板 GD2/GT1/GT2 或 FSC 认证 GC1/GC2，≥350 克/平方米，4 色胶印；每箱 6 件；外箱 22.5 × 15 × 22 厘米；净/毛重 1.8/2.8 千克",
+        "status": "ok",
+        "src": [
+          "2707_2070 Enquiry Deck Drilling Kit.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "无（原文未列认证）",
+        "zh": "无（原文未列认证）",
+        "status": "none",
+        "src": [
+          "2707_2070 Enquiry Deck Drilling Kit.md",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "2707_2070 Enquiry Deck Drilling Kit.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "2707_2070 Enquiry Deck Drilling Kit.md",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "原厂 Item no. not specified；SKU 2707-2070 为询价单号口径，需确认；认证原文未列，按「无」处理。",
+        "zh": "原厂 Item no. not specified；SKU 2707-2070 为询价单号口径，需确认；认证原文未列，按「无」处理。",
+        "status": "ok",
+        "src": [
+          "2707_2070 Enquiry Deck Drilling Kit.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "554436",
+    "name": "Screwdriver set with flexible shaft / T-handle Ratchet screwdriver set",
+    "nameZh": "螺丝刀批头套筒套装",
+    "aliases": [
+      "螺丝刀",
+      "批头",
+      "套筒",
+      "screwdriver",
+      "554436",
+      "ratchet",
+      "t-handle"
+    ],
+    "quality": "已确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "554436 | Model: 554436 (Style A / Style B)",
+        "zh": "554436（款式 A / 款式 B，同款两规格）",
+        "status": "ok",
+        "src": [
+          "Enquiry 554436 Screwdriver set.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Style A - Handle: PP+TPE; Shank: Q235 spring steel; Blade: 50CrV steel; Bits: S2 steel 73MOV5-2 chrome-plated; Adapter: CRV 6150; Socket wrench: CRV. Style B - T-handle: PP+TPE, 50CrV; Extension rod: Aluminum 6063, CRV 6150; Bits: S2 steel; Socket wrench: 50BV30 CRV",
+        "zh": "款式 A — 手柄：PP+TPE；杆：Q235 弹簧钢；刀头：50CrV；批头：S2 钢 73MOV5-2 镀铬；适配器：CRV 6150；套筒扳手：CRV。款式 B — T 形手柄：PP+TPE、50CrV；接杆：铝 6063、CRV 6150；批头：S2 钢；套筒扳手：50BV30 CRV",
+        "status": "ok",
+        "src": [
+          "Enquiry 554436 Screwdriver set.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "Style A: total length 275 mm, handle 98 mm, shaft 177 mm; BOX 20.5 x 10.3 x 4.2 cm. Style B: T-handle 80 x 70 x 24 mm, extension rod 1/4 inch x 100 mm, box 170 x 85 x 30 mm",
+        "zh": "款式 A：总长 275 毫米，手柄 98 毫米，杆 177 毫米；盒 20.5 × 10.3 × 4.2 厘米。款式 B：T 形手柄 80 × 70 × 24 毫米，接杆 1/4 英寸 × 100 毫米，盒 170 × 85 × 30 毫米",
+        "status": "ok",
+        "src": [
+          "Enquiry 554436 Screwdriver set.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Style A: Total 576 g (handle 80 g, adapter 7 g, bits 40 g, sockets 222.3 g, empty box 150 g). Style B: Total 522 g / 483.3 g / 686 g (versions to be confirmed)",
+        "zh": "款式 A：共 576 克；款式 B：522 / 483.3 / 686 克（多版本，净重按已确认的 686 克取值）",
+        "status": "ok",
+        "src": [
+          "Enquiry 554436 Screwdriver set.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：0.686 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Banderole sticker; pcs per Master carton: 8 (4+4); Out carton size: 32 x 26 x 20 cm; NW/GW: 3.7/4.2 kg",
+        "zh": "纸带贴标；每箱 8 件（4+4）；外箱 32 × 26 × 20 厘米；净/毛重 3.7/4.2 千克",
+        "status": "ok",
+        "src": [
+          "Enquiry 554436 Screwdriver set.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "CE; GRS (excluding the U.S.)",
+        "zh": "CE；GRS（美国除外）",
+        "status": "ok",
+        "src": [
+          "Enquiry 554436 Screwdriver set.md",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "Enquiry 554436 Screwdriver set.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "Enquiry 554436 Screwdriver set.md",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "同一行混装 Style A / Style B 两个独立款式；重量已确认按 Style B 的 686 g 取值（Style A 为 576 g），分款报价建议拆两条；装箱 8 (4+4)。",
+        "zh": "同一行混装 Style A / Style B 两个独立款式；重量已确认按 Style B 的 686 g 取值（Style A 为 576 g），分款报价建议拆两条；装箱 8 (4+4)。",
+        "status": "ok",
+        "src": [
+          "Enquiry 554436 Screwdriver set.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "582153",
+    "name": "Assembly support",
+    "nameZh": "顶杆 / 装配支撑",
+    "aliases": [
+      "顶杆",
+      "装配支撑",
+      "assembly support",
+      "582153"
+    ],
+    "quality": "已确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "582153 | Model: 582153",
+        "zh": "582153",
+        "status": "ok",
+        "src": [
+          "Enquiry 582153 Assembly support.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Tube: Q235 powder-coated; Base: Q235 + TPE; Joints: Die-cast aluminum; Material strength tube: 1.0 mm",
+        "zh": "管：Q235 粉末喷涂；底座：Q235 + TPE；接头：压铸铝；管材厚度：1.0 毫米",
+        "status": "ok",
+        "src": [
+          "Enquiry 582153 Assembly support.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "61 cm x 6.5 cm x 8.5 cm (L x W x H); Span: 600 - 1000 mm",
+        "zh": "61 × 6.5 × 8.5 厘米（长 × 宽 × 高）；跨度 600 - 1000 毫米",
+        "status": "ok",
+        "src": [
+          "Enquiry 582153 Assembly support.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "1.24 kg",
+        "zh": "1.24 千克",
+        "status": "ok",
+        "src": [
+          "Enquiry 582153 Assembly support.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：1.24 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Banderole; OS Package: brown carton; pcs per Master carton: 4; Out carton size: 62 x 14 x 26.5 cm; NW/GW: 7.5/8.5 kg",
+        "zh": "纸带；外包装：棕色纸箱；每箱 4 件；外箱 62 × 14 × 26.5 厘米；净/毛重 7.5/8.5 千克",
+        "status": "ok",
+        "src": [
+          "Enquiry 582153 Assembly support.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "VPA Certified | GS",
+        "zh": "VPA 认证 ｜ GS",
+        "status": "ok",
+        "src": [
+          "Enquiry 582153 Assembly support.md",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "Enquiry 582153 Assembly support.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "Enquiry 582153 Assembly support.md",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "数据完整，认证 VPA + GS。",
+        "zh": "数据完整，认证 VPA + GS。",
+        "status": "ok",
+        "src": [
+          "Enquiry 582153 Assembly support.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FEELER",
+    "name": "COMBINATION FEELER GAUGE ASSORTMENT",
+    "nameZh": "塞尺组合套装（5 款）",
+    "aliases": [
+      "塞尺",
+      "feeler gauge",
+      "combination feeler",
+      "量规",
+      "feeler"
+    ],
+    "quality": "待确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "FEELER | Model: 无编号（营销品）",
+        "zh": "无原厂编号（营销品）",
+        "status": "ok",
+        "src": [
+          "COMBINATION FEELER GAUGE ASSORTMENT 塞尺套装.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Style A/B/C/E: Blades 65Mn hardened steel; Holder: stainless iron; Screw: natural metal finish. Style E: 12 steel blades + 6 brass blades (brass: non-magnetic, non-scoring); Built-in adjusting tool: steel",
+        "zh": "款式 A/B/C/E：片材 65Mn 淬硬钢；手柄：不锈钢铁；螺钉：原色金属。款式 E：12 片钢 + 6 片铜（铜：无磁、不划伤）；内置调节工具：钢",
+        "status": "ok",
+        "src": [
+          "COMBINATION FEELER GAUGE ASSORTMENT 塞尺套装.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "Blade length: 75 mm; Holder (L) 92 x (W) 14 x (H) 8 mm",
+        "zh": "片长 75 毫米；手柄 92 × 14 × 8 毫米",
+        "status": "ok",
+        "src": [
+          "COMBINATION FEELER GAUGE ASSORTMENT 塞尺套装.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Style A: 67 g/pc x 3 pcs = 201 g; Style B: 288 g; Style C: 180 g; Style D: 68 g; Style E: 720 g",
+        "zh": "款式 A：67 克/片 × 3 = 201 克；款式 B：288 克；款式 C：180 克；款式 D：68 克；款式 E：720 克（未汇总单一净重）",
+        "status": "ok",
+        "src": [
+          "COMBINATION FEELER GAUGE ASSORTMENT 塞尺套装.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重未汇总为单一值（分款式列出）"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Blister card; pcs per Master carton: 3A + 3B + 2C + 4D + 6E (=18); Out carton size: 28.5 x 18 x 8 cm; NW/GW: 1.46/1.76 kg",
+        "zh": "吸塑卡；每箱 3A + 3B + 2C + 4D + 6E（共 18）；外箱 28.5 × 18 × 8 厘米；净/毛重 1.46/1.76 千克",
+        "status": "ok",
+        "src": [
+          "COMBINATION FEELER GAUGE ASSORTMENT 塞尺套装.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "无（原文未列认证）",
+        "zh": "无（原文未列认证）",
+        "status": "none",
+        "src": [
+          "COMBINATION FEELER GAUGE ASSORTMENT 塞尺套装.md",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "COMBINATION FEELER GAUGE ASSORTMENT 塞尺套装.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "COMBINATION FEELER GAUGE ASSORTMENT 塞尺套装.md",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "营销品（无原厂 Item No.）；重量按 Style A–E 分列未汇总，净重留空；认证原文未列，按「无」处理。",
+        "zh": "营销品（无原厂 Item No.）；重量按 Style A–E 分列未汇总，净重留空；认证原文未列，按「无」处理。",
+        "status": "ok",
+        "src": [
+          "COMBINATION FEELER GAUGE ASSORTMENT 塞尺套装.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2085-HNK1-2707",
+    "name": "Revolver hole punch pliers, 6 hole sizes, with stand",
+    "nameZh": "旋转式打孔钳（6 孔）",
+    "aliases": [
+      "打孔钳",
+      "旋转打孔钳",
+      "punch pliers",
+      "revolver hole punch",
+      "2085",
+      "punch"
+    ],
+    "quality": "待确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "2085-HNK1-2707 | Model: 2085-HNK1-2707",
+        "zh": "2085-HNK1-2707",
+        "status": "ok",
+        "src": [
+          "2707 Enquiry Punch Pliers.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Frame: Carbon steel; Punch dies: 40Cr; Rotating turret: alloy; Base: ABS; Handle: PP + TPR; Punch pads: Alloy",
+        "zh": "主体：碳钢；冲孔模：40Cr；旋转转盘：合金；底座：ABS；手柄：PP + TPR；冲孔垫：合金",
+        "status": "ok",
+        "src": [
+          "2707 Enquiry Punch Pliers.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "24.5 x 9 x 3.5 cm (L x W x H)",
+        "zh": "24.5 × 9 × 3.5 厘米（长 × 宽 × 高）",
+        "status": "ok",
+        "src": [
+          "2707 Enquiry Punch Pliers.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "520 g",
+        "zh": "520 克",
+        "status": "ok",
+        "src": [
+          "2707 Enquiry Punch Pliers.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：0.52 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Folding box; Out carton size: 25.5 x 19 x 12 cm; NW/GW: 3.2/3.6 kg",
+        "zh": "折叠盒；外箱 25.5 × 19 × 12 厘米；净/毛重 3.2/3.6 千克（原文未给装箱数）",
+        "status": "ok",
+        "src": [
+          "2707 Enquiry Punch Pliers.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "无（原文未列认证）",
+        "zh": "无（原文未列认证）",
+        "status": "none",
+        "src": [
+          "2707 Enquiry Punch Pliers.md",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "2707 Enquiry Punch Pliers.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "2707 Enquiry Punch Pliers.md",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "SKU 已确认：2085-HNK1-2707；认证原文未列，按「无」处理；原资料未给装箱数。",
+        "zh": "SKU 已确认：2085-HNK1-2707；认证原文未列，按「无」处理；原资料未给装箱数。",
+        "status": "ok",
+        "src": [
+          "2707 Enquiry Punch Pliers.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "574588",
+    "name": "Hammer with interchangeable heads",
+    "nameZh": "可换头橡胶锤",
+    "aliases": [
+      "橡胶锤",
+      "可换头锤",
+      "interchangeable heads",
+      "hammer",
+      "574588"
+    ],
+    "quality": "已确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "574588 | Model: 574588",
+        "zh": "574588",
+        "status": "ok",
+        "src": [
+          "Enquiry 574588 Hammer with interchangeable heads.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Housing: Ductile iron (to be specified); Handle: Lacquered hickory wood (FSC); Rubber insert: EPDM; Nylon insert: Polyamide; Soft TPE insert: TPE; Medium-hard TPE insert: TPE; Bottle opener: PP + EDS 304",
+        "zh": "壳体：球墨铸铁（待最终确定）；手柄：上漆山核桃木（FSC）；橡胶头：EPDM；尼龙头：聚酰胺；软 TPE 头：TPE；中硬 TPE 头：TPE；开瓶器：PP + EDS 304",
+        "status": "todo",
+        "src": [
+          "Enquiry 574588 Hammer with interchangeable heads.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "Hammer (without inserts): 400 x 150 x 60 mm; Inserts: diameter 60 x 67 mm; Bottle opener: diameter 60 x 67 mm",
+        "zh": "锤（不含头）：400 × 150 × 60 毫米；替换头：直径 60 × 67 毫米；开瓶器：直径 60 × 67 毫米",
+        "status": "ok",
+        "src": [
+          "Enquiry 574588 Hammer with interchangeable heads.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Total: 1502 g; Soft-hammer without inserts: 1134 g; Rubber insert: 208 g; Nylon insert: 160 g",
+        "zh": "总计 1502 克；无头软锤 1134 克；橡胶头 208 克；尼龙头 160 克",
+        "status": "ok",
+        "src": [
+          "Enquiry 574588 Hammer with interchangeable heads.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：1.502 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Folding box; pcs per Master carton: 6; Out carton size: 48 x 30 x 20 cm; NW/GW: 9/9.8 kg",
+        "zh": "折叠盒；每箱 6 件；外箱 48 × 30 × 20 厘米；净/毛重 9/9.8 千克",
+        "status": "ok",
+        "src": [
+          "Enquiry 574588 Hammer with interchangeable heads.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "VPA certified",
+        "zh": "VPA 认证",
+        "status": "ok",
+        "src": [
+          "Enquiry 574588 Hammer with interchangeable heads.md",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "Enquiry 574588 Hammer with interchangeable heads.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "Enquiry 574588 Hammer with interchangeable heads.md",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "材质 Ductile iron 标注 to be specified，未最终确定；Handle 为 FSC 认证山核桃木；认证 VPA。",
+        "zh": "材质 Ductile iron 标注 to be specified，未最终确定；Handle 为 FSC 认证山核桃木；认证 VPA。",
+        "status": "ok",
+        "src": [
+          "Enquiry 574588 Hammer with interchangeable heads.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2088-HNK1-2707",
+    "name": "crimping plier set for solar",
+    "nameZh": "太阳能压线钳套装",
+    "aliases": [
+      "压线钳",
+      "太阳能压线钳",
+      "crimping plier",
+      "solar",
+      "2088"
+    ],
+    "quality": "待确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "2088-HNK1-2707 | Model: 2088-HNK1-2707",
+        "zh": "2088-HNK1-2707",
+        "status": "ok",
+        "src": [
+          "AM2707_2088 Crimping plier set for solar.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Crimping pliers: high-alloy carbon steel, alloyed Fe-Ni steel + 45# carbon steel; Handle: PP+TPE; Box: PP+TPR; Box lid: PET; Box base: PP; Contacts: tinned copper, PPO insulation",
+        "zh": "压线钳：高合金碳钢、铁镍合金钢 + 45# 碳钢；手柄：PP+TPE；盒：PP+TPR；盒盖：PET；盒底：PP；端子：镀锡铜、PPO 绝缘",
+        "status": "ok",
+        "src": [
+          "AM2707_2088 Crimping plier set for solar.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "30 L x 26 W x 4.5 H cm",
+        "zh": "30 × 26 × 4.5 厘米（长 × 宽 × 高）",
+        "status": "ok",
+        "src": [
+          "AM2707_2088 Crimping plier set for solar.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Total: 1150 g",
+        "zh": "1150 克",
+        "status": "ok",
+        "src": [
+          "AM2707_2088 Crimping plier set for solar.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：1.15 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Foil sticker; pcs per Master carton: 3; Out carton size: 31 x 27 x 15 cm; NW/GW: 2.7/3.7 kg",
+        "zh": "铝箔贴标；每箱 3 件；外箱 31 × 27 × 15 厘米；净/毛重 2.7/3.7 千克",
+        "status": "ok",
+        "src": [
+          "AM2707_2088 Crimping plier set for solar.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "无（原文未列认证）",
+        "zh": "无（原文未列认证）",
+        "status": "none",
+        "src": [
+          "AM2707_2088 Crimping plier set for solar.md",
+          "Specification",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "AM2707_2088 Crimping plier set for solar.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "AM2707_2088 Crimping plier set for solar.md",
+          "Specification",
+          "HS Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "SKU 统一为 2088-HNK1-2707；端子材质已确认按原文 tinned copper（镀锡铜），对外文案按此口径，不用黄铜版本；认证原文未列，按「无」处理。",
+        "zh": "SKU 统一为 2088-HNK1-2707；端子材质已确认按原文 tinned copper（镀锡铜），对外文案按此口径，不用黄铜版本；认证原文未列，按「无」处理。",
+        "status": "ok",
+        "src": [
+          "AM2707_2088 Crimping plier set for solar.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "DET-A",
+    "name": "Multi-functional detector 5 in 1",
+    "nameZh": "多功能探测器 5 合 1（Set A）",
+    "aliases": [
+      "多功能探测器",
+      "探测器",
+      "detector",
+      "multi-functional detector",
+      "DET-A"
+    ],
+    "quality": "待确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "DET-A | Model: 无编号（营销品）",
+        "zh": "无原厂编号（营销品）；DET-A 为内部编码",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Not specified",
+        "zh": "原文未提供（Not specified）",
+        "status": "none",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "158 x 70.8 x 34 mm",
+        "zh": "158 × 70.8 × 34 毫米",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Net weight: 190 g",
+        "zh": "净重 190 克",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：0.19 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Folding box; 2 x 1.5V AAA batteries; Style A: 3 per master carton",
+        "zh": "折叠盒；2 × 1.5V AAA 电池；款式 A 每箱 3 件",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "feature",
+        "label": "功能与探测深度",
+        "labelEn": "Functions / Detection depth",
+        "en": "Laser distance measurement (approx. 0.175–20 m), with length, area and volume calculation, unit switching (m/ft); Wood stud detection depth up to approx. 38 mm; Cable detection depth up to approx. 35 mm; Metal detection depth up to approx. 24 mm; Laser level range up to 10 m, including spirit vials for aligning tiles and wall cabinets; 2 × 1.5V AAA alkaline batteries",
+        "zh": "激光测距（约 0.175–20 米），支持长度/面积/体积计算与单位切换（米/英尺）；木龙骨探测深度约 38 毫米；电缆探测深度约 35 毫米；金属探测深度约 24 毫米；激光水平线范围达 10 米，含水平泡用于瓷砖与壁柜对齐；2 × 1.5V AAA 碱性电池",
+        "status": "ok",
+        "src": [
+          "Detection devices RFE 规格表（脱敏）",
+          "Tabelle1",
+          "specification"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "No GS certification required as metal detector",
+        "zh": "作为金属探测器无需 GS 认证",
+        "status": "ok",
+        "src": [
+          "Detection devices RFE 规格表（脱敏）",
+          "Tabelle1",
+          "specification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "9013809000",
+        "zh": "9013809000",
+        "status": "ok",
+        "src": [
+          "Detection devices RFE 规格表（脱敏）",
+          "Tabelle1",
+          "HS code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "Detection devices 无原厂编号（营销品），DET-A 为内部编码；材质原文 Not specified；原文注明金属探测器无需 GS 认证。",
+        "zh": "Detection devices 无原厂编号（营销品），DET-A 为内部编码；材质原文 Not specified；原文注明金属探测器无需 GS 认证。",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "DET-B",
+    "name": "Metal Detector",
+    "nameZh": "金属探测器（Set B）",
+    "aliases": [
+      "金属探测器",
+      "detector",
+      "metal detector",
+      "DET-B"
+    ],
+    "quality": "待确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "DET-B | Model: 无编号（营销品）",
+        "zh": "无原厂编号（营销品）；DET-B 为内部编码",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Item no. / Model"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Not specified",
+        "zh": "原文未提供（Not specified）",
+        "status": "none",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "245 x 42 x 41.5 mm",
+        "zh": "245 × 42 × 41.5 毫米",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Net weight: 136 g",
+        "zh": "净重 136 克",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Weight / Net weight"
+        ],
+        "note": "净重（结构化数值）：0.136 kg"
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Folding box; 1 coiled lanyard; 1 metal detector holster; Style B: 2 per master carton",
+        "zh": "折叠盒；1 条挂绳；1 个收纳套；款式 B 每箱 2 件",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "feature",
+        "label": "功能与防水深度",
+        "labelEn": "Functions / Waterproof depth",
+        "en": "Sensitivity: 2–6 cm; Only one alarm mode: sound & vibration; Flashlight for use in dark environments; Low battery indicator; Fully waterproof, usable at a depth of 3 m underwater; Power supply: 1 × 9V alkaline battery; 1 pc coiled lanyard; 1 metal detector holster",
+        "zh": "灵敏度 2–6 厘米；单一报警模式：声音 + 振动；暗光环境照明手电；低电量指示；完全防水，可在水下 3 米使用；供电：1 × 9V 碱性电池；含 1 条挂绳 + 1 个收纳套",
+        "status": "ok",
+        "src": [
+          "Detection devices RFE 规格表（脱敏）",
+          "Tabelle1",
+          "specification"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "No GS certification required as metal detector",
+        "zh": "作为金属探测器无需 GS 认证",
+        "status": "ok",
+        "src": [
+          "Detection devices RFE 规格表（脱敏）",
+          "Tabelle1",
+          "specification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "9013809000",
+        "zh": "9013809000",
+        "status": "ok",
+        "src": [
+          "Detection devices RFE 规格表（脱敏）",
+          "Tabelle1",
+          "HS code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "Detection devices 无原厂编号（营销品），DET-B 为内部编码；材质原文 Not specified；原文注明金属探测器无需 GS 认证；装箱含 1 条挂绳 + 1 个收纳套。",
+        "zh": "Detection devices 无原厂编号（营销品），DET-B 为内部编码；材质原文 Not specified；原文注明金属探测器无需 GS 认证；装箱含 1 条挂绳 + 1 个收纳套。",
+        "status": "ok",
+        "src": [
+          "RFE Q4 2027 Detection devices.md",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "557218-HNK1",
+    "name": "Articulated ratchet screwdriver with 31-piece socket/bit set",
+    "nameZh": "万向棘轮螺丝刀 31 件套筒批头组套（38 件改版待定）",
+    "aliases": [
+      "万向棘轮",
+      "万向棘轮组套",
+      "棘轮螺丝刀",
+      "557218",
+      "527703",
+      "31件",
+      "38件",
+      "articulated ratchet",
+      "socket/bit set"
+    ],
+    "quality": "待确认(件数与重量冲突)",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "557218-HNK1 | Item no.: 557218 | IAN Old: 527703",
+        "zh": "557218-HNK1 ｜ 编号：557218 ｜ 旧 IAN：527703",
+        "status": "ok",
+        "src": [
+          "Project 557218-HNK1.xlsx（脱敏）",
+          "Details",
+          "No / IAN Old"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Articulated ratchet screwdriver: PP; TPE + CR-V 6135 steel. Adapter: CR-V 6135 steel. Bits: S2 steel similar to 73MOV5-2 (1.2381), chrome-plated. Socket wrench: 31CrV3 steel 50BV30. Storage rack: HD-PE, made from 90% recycled material (90PCR). Box: PET(lid)+PP(bottom).",
+        "zh": "万向棘轮螺丝刀：PP、TPE + CR-V 6135 钢；适配器：CR-V 6135 钢；批头：S2 钢（类似 73MOV5-2 / 1.2381），镀铬；套筒：31CrV3 钢 50BV30；收纳架：HD-PE，含 90% 再生料（90PCR）；盒：PET 盖 + PP 底。",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry-557218 Articulated ratchet screwdriver.xls（脱敏）",
+          "Specification",
+          "Material"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "Articulated Ratchet Screwdriver: Overall length: 190 mm; Handle: (L)100 mm; Joint: (L)90 x (Ø)30 mm. Adapter: (Ø)1/4 (6.3) x (L)25 mm. Bits: (Ø)1/4 (6.3) x (L)25 mm. Socket wrench: (Ø)1/4 (6.3) x (L)30 mm.",
+        "zh": "万向棘轮螺丝刀：总长 190 毫米；手柄长 100 毫米；关节 90 × 直径 30 毫米；适配器：1/4 英寸（6.3）× 长 25 毫米；批头：1/4 英寸（6.3）× 长 25 毫米；套筒：1/4 英寸（6.3）× 长 30 毫米。",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry-557218 Articulated ratchet screwdriver.xls（脱敏）",
+          "Specification",
+          "Unit Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量",
+        "labelEn": "Weight",
+        "en": "Total: 447 g (Project 旧版) / 354 g (RFQ 修订版，待确认); Articulated ratchet screwdriver: 160 g / 130 g; Adapter: 8 g; 19 x bits: 57 g; 10 x socket wrenches: 222 g / 159 g; Box: 296 g (empty)",
+        "zh": "总计：447 克（Project 旧版）／354 克（RFQ 修订版，待确认）；螺丝刀 160／130 克；适配器 8 克；19 支批头 57 克；10 个套筒 222／159 克；空盒 296 克。",
+        "status": "todo",
+        "src": [
+          "RFQ Enquiry-557218 Articulated ratchet screwdriver.xls（脱敏）",
+          "Specification",
+          "Net Unit Weight"
+        ],
+        "note": "⚠ 冲突：Project 为 447 g，RFQ 修订为 354 g（按 12 件/箱净重 7.9 kg 核算，354 g 更自洽），须人工确认",
+        "conflict": true
+      },
+      {
+        "key": "feature",
+        "label": "套装内容",
+        "labelEn": "Set contents",
+        "en": "Set Contents: 31 pcs. 1 x Articulated ratchet screwdriver; 1 x Adapter; 19 x Bits (4 x PH: PH0/PH1/PH2/PH3; 4 x PZ: PZ0/PZ1/PZ2/PZ3; 4 x SL: 0.6x3.0/0.8x4.0/1.0x5.0/1.0x6.0; 4 x TX: T10/T15/T20/T25; 3 x HEX: H4/H5/H6); 10 x socket wrenches (4–13 mm). Improvements: Adjustment from 31 parts to 38 parts (the number of parts to be specified).",
+        "zh": "清单：31 件（1 把万向棘轮螺丝刀 + 1 个适配器 + 19 支批头 [PH0–3、PZ0–3、SL 4 规格、TX T10–T25、H4/H5/H6] + 10 个套筒 [4–13 毫米]）。修订说明：拟由 31 件调整为 38 件，38 件清单尚未给出。",
+        "status": "todo",
+        "src": [
+          "RFQ Enquiry-557218 Articulated ratchet screwdriver.xls（脱敏）",
+          "Specification",
+          "Set Contents / Improvements"
+        ],
+        "note": "⚠ 冲突：产品名与修订说明指向 38 件，但 Set Contents 实际清单为 31 件；38 件明细待提供",
+        "conflict": true
+      },
+      {
+        "key": "tech",
+        "label": "技术参数",
+        "labelEn": "Technical Specifications",
+        "en": "Articulated Ratchet Screwdriver: Drive 1/4\" 6.3 mm hex socket; Number of teeth: 72; Torque: min. 20 Nm; Magnetic plate: N35, BrmT(KGs) 1180(11.8); Hardness: min. 42 HRC. Adapter: hardness min. 52 HRC. Bits: hardness min. 56–58 HRC (hex/slotted) / 58–62 HRC (PH, PZ, Torx). Socket wrench: hardness min. 39 HRC; Torque per DIN ISO 1711-1. Product features: R/L reversible, 180° swivel mechanism, lockable in 5 positions.",
+        "zh": "螺丝刀：1/4 英寸（6.3 毫米）六角接口；72 齿；扭矩 ≥20 Nm；磁吸片 N35（1180 mT）；硬度 ≥42 HRC。适配器 ≥52 HRC；批头：一字/六角 ≥56–58 HRC，十字/米字/星形 ≥58–62 HRC；套筒 ≥39 HRC，扭矩符合 DIN ISO 1711-1。特性：正反转、180° 摆动、5 档锁定。",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry-557218 Articulated ratchet screwdriver.xls（脱敏）",
+          "Specification",
+          "Technical Specifications"
+        ]
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Foil Stickers; pcs per Master carton: 12; Out carton size: 70*26*9cm; NW/GW: 7.9/8.9kg; Master carton 100% recycled",
+        "zh": "贴纸包装；每箱 12 件；外箱 70 × 26 × 9 厘米；净/毛重 7.9/8.9 千克；外箱 100% 再生材料",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry-557218 Articulated ratchet screwdriver.xls（脱敏）",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "Supplier must complete the sustainability certificate; Test lab: VPA",
+        "zh": "供应商须补全可持续发展认证；检测机构：VPA",
+        "status": "todo",
+        "src": [
+          "RFQ Enquiry-557218 Articulated ratchet screwdriver.xls（脱敏）",
+          "Specification",
+          "Testing Lab / Certificates"
+        ],
+        "note": "证书未完成，须补具体证书编号"
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "3 years from the customer's date of purchase.",
+        "zh": "自客户购买之日起 3 年。",
+        "status": "ok",
+        "src": [
+          "Project 557218-HNK1.xlsx（脱敏）",
+          "Qualities",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "RFQ Enquiry-557218 Articulated ratchet screwdriver.xls（脱敏）",
+          "Specification",
+          "HS Custom Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "31/38 件数与 447/354 g 重量存在两处冲突，须业务确认；其他商业/主体/价格信息已脱敏。",
+        "zh": "31/38 件数与 447/354 g 重量存在两处冲突，须业务确认；其他商业/主体/价格信息已脱敏。",
+        "status": "ok",
+        "src": [
+          "RFQ Enquiry-557218 Articulated ratchet screwdriver.xls（脱敏）",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "581645-HNK1",
+    "name": "Height-adjustable workstation",
+    "nameZh": "可调节高度工作凳",
+    "aliases": [
+      "工作凳",
+      "可调节高度工作凳",
+      "高度可调工作凳",
+      "581645",
+      "height-adjustable workstation",
+      "work seat"
+    ],
+    "quality": "已确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "581645-HNK1 | Item no.: 581645",
+        "zh": "581645-HNK1 ｜ 编号：581645",
+        "status": "ok",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "Item no."
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Frame: Q195 steel (U11952), painted; Upholstery: PU leather; Padding: Foam; Base: P2 FSC particleboard; Wheel fasteners: Q195 steel (U11952), electrogalvanized blue; Wheel body: PP; Wheel tread: PU; Substructure: PP. Material strength: Base 12 mm; Padding 25 mm; Frame 1.3 mm; Substructure 5 mm.",
+        "zh": "框架：Q195 钢（U11952）喷漆；面料：PU 皮革；填充：泡棉；底座：P2 FSC 刨花板；脚轮紧固件：Q195 钢蓝白镀锌；轮体：PP；轮面：PU；下结构：PP。材料厚度：底座 12 毫米、填充 25 毫米、框架 1.3 毫米、下结构 5 毫米。",
+        "status": "ok",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "Material / Material strength"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "Overall: 475 x 430 - 550 (D x H1 - H2); Seat: 350 mm (D); Wheels: 75 x 25 mm (D x W)",
+        "zh": "整体：475 × 430–550 毫米（直径 × 最低–最高高度）；座面直径 350 毫米；脚轮 75 × 25 毫米（直径 × 宽）",
+        "status": "ok",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "Unit Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Total: 7,500 g",
+        "zh": "总计 7,500 克（7.5 千克）",
+        "status": "ok",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "Net Unit Weight"
+        ],
+        "note": "净重（结构化数值）：7.5 kg"
+      },
+      {
+        "key": "tech",
+        "label": "技术参数",
+        "labelEn": "Technical Specifications",
+        "en": "Load capacity: max. 150 kg; Wheel bearings: Swivel bearings - Ball bearings, double; Roller bearings - Roller bearings; Height adjustment mechanism: Pneumatic, gas spring; Includes 6 360° swivel casters; Includes storage space in the base frame; Tip-resistant design; Oil-resistant; Solvent-resistant; 1x lever for height adjustment",
+        "zh": "最大承重 150 千克；脚轮轴承：双滚珠万向轴承 + 滚柱轴承；升降机构：气动弹簧；含 6 个 360° 万向轮；底架带储物空间；防倾倒设计；耐油、耐溶剂；1 个升降调节杆",
+        "status": "ok",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "Technical Specifications"
+        ]
+      },
+      {
+        "key": "feature",
+        "label": "套装内容",
+        "labelEn": "Set content",
+        "en": "1x height-adjustable work seat; Includes mounting hardware and tools",
+        "zh": "1 件可调节高度工作凳；含安装五金与工具",
+        "status": "ok",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "Set content / Accessories"
+        ]
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Folding Box; pcs per Master carton: 1; Out carton size: 50*45*22cm; NW/GW: 7.5/8.5kg; 100% recycled",
+        "zh": "折叠盒；每箱 1 件；外箱 50 × 45 × 22 厘米；净/毛重 7.5/8.5 千克；100% 再生纸板",
+        "status": "ok",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "FSC | GS; Test lab: SGS Hamburg",
+        "zh": "FSC ｜ GS；检测机构：SGS 汉堡",
+        "status": "ok",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "Testing Lab / Certificates"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "3 years from the customer's date of purchase.",
+        "zh": "自客户购买之日起 3 年。",
+        "status": "ok",
+        "src": [
+          "Project 581645-HNK1.xlsx（脱敏）",
+          "Qualities",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "HS Custom Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "两文件规格逐字一致，无冲突；商业/主体/价格信息已脱敏。",
+        "zh": "两文件规格逐字一致，无冲突；商业/主体/价格信息已脱敏。",
+        "status": "ok",
+        "src": [
+          "AM 2701_581645 Height-adjustable workstation.xls（脱敏）",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "554584-HNK1",
+    "name": "Furniture transport roller set",
+    "nameZh": "家具运输滚轮组套",
+    "aliases": [
+      "家具运输滚轮",
+      "家具运输滚轮组套",
+      "滚轮组套",
+      "搬家滚轮",
+      "554584",
+      "521498",
+      "furniture transport roller",
+      "moving roller"
+    ],
+    "quality": "已确认",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "554584-HNK1 | Item no.: 554584 | IAN Old: 521498",
+        "zh": "554584-HNK1 ｜ 编号：554584 ｜ 旧 IAN：521498",
+        "status": "ok",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "Item no."
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material",
+        "en": "Furniture Lift: Q195 Steel (U11952); Casters: PP; Furniture Glide Casters: PP; Q195 Steel (U11952); Casters: PP+PU; Protective Stickers: EVA; Height Adjusters: PP. Material strength: Furniture lifters 1.5 mm; Furniture glides 2 mm; Height adjusters 2 mm",
+        "zh": "家具抬升器：Q195 钢（U11952）；脚轮：PP；家具滑移轮：PP + Q195 钢；运输脚轮：PP+PU；保护贴：EVA；高度调节件：PP。材料厚度：抬升器 1.5 毫米、滑移轮 2 毫米、调节件 2 毫米",
+        "status": "ok",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "Material / Material strength"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "Furniture Lifter: Overall length 615 mm; Length of removable section 320 mm; Casters Ø 39 mm x (W) 16.5 mm; Lifting plate (L) 55 x (W) 20 mm. Furniture glide rollers: (L) 120 x (W) 120 x (H) 50 mm; Casters Ø 30 mm x (W) 14 mm. Height adjuster: (L) 76 x (W) 76 x (H) 33 mm",
+        "zh": "家具抬升器：总长 615 毫米，可拆卸段 320 毫米；脚轮直径 39 × 宽 16.5 毫米；托板 55 × 20 毫米。家具滑移轮：120 × 120 × 50 毫米；脚轮直径 30 × 宽 14 毫米。高度调节件：76 × 76 × 33 毫米",
+        "status": "ok",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "Unit Size"
+        ]
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Total: 1,600 g; Furniture lifters: 510 g (total); Furniture glides: 240 g each; Height adjusters (total): 120 g",
+        "zh": "总计 1,600 克；家具抬升器共 510 克；滑移轮每个 240 克；高度调节件共 120 克",
+        "status": "ok",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "Net Unit Weight"
+        ],
+        "note": "净重（结构化数值）：1.6 kg"
+      },
+      {
+        "key": "tech",
+        "label": "技术参数",
+        "labelEn": "Technical Specifications",
+        "en": "Load capacity: max. 75 kg per glide roller; Transport casters: 4 casters with ball bearings (360° swivel); Furniture lifter: 3 PP casters with screw-in axles; Includes EVA at connection point; Includes textured surface on underside; Includes connection system for combining rollers",
+        "zh": "单个滑移轮最大承重 75 千克；运输轮 4 个带滚珠轴承（360° 旋转）；抬升器 3 个 PP 脚轮（螺纹轴）；连接处含 EVA 垫片；滚轮底面带纹理；支持滚轮拼接覆盖更大面积",
+        "status": "ok",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "Technical Specifications"
+        ]
+      },
+      {
+        "key": "feature",
+        "label": "套装内容",
+        "labelEn": "Set Contents",
+        "en": "1x Furniture Lifter (2-piece); 4x Furniture Glide Casters; 3x Height Adjusters; 4x EVA Stickers for the Glide Casters; 2x EVA Stickers for the Furniture Lifters",
+        "zh": "1 件家具抬升器（两段式）；4 个家具滑移轮；3 个高度调节件；4 片滑移轮 EVA 贴；2 片抬升器 EVA 贴",
+        "status": "ok",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "Set Contents"
+        ]
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "Folding Box; pcs per Master carton: 4; Out carton size: 63*50*16cm; NW/GW: 6.4/7.4kg; 100% recycled",
+        "zh": "折叠盒；每箱 4 件；外箱 63 × 50 × 16 厘米；净/毛重 6.4/7.4 千克；100% 再生纸板",
+        "status": "ok",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "Package / Carton"
+        ]
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "Not specified",
+        "zh": "原文未提供（Not specified）；仅记录检测机构 SGS Hamburg",
+        "status": "none",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "Testing Lab / Certificates"
+        ],
+        "note": "Certificate 字段为空，检测机构不是认证证书 → 待工厂确认"
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "3 years from the customer's date of purchase.",
+        "zh": "自客户购买之日起 3 年。",
+        "status": "ok",
+        "src": [
+          "Project 554584-HNK1.xlsx（脱敏）",
+          "Qualities",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "待确认（本表未提供）",
+        "zh": "待确认（本表未提供）",
+        "status": "todo",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "HS Custom Code"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "两文件规格逐字一致，无冲突；商业/主体/价格信息已脱敏。",
+        "zh": "两文件规格逐字一致，无冲突；商业/主体/价格信息已脱敏。",
+        "status": "ok",
+        "src": [
+          "AM_2701 - 554584 Furniture transport roller set.xls（脱敏）",
+          "Specification",
+          "Review Remark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "200303MT",
+    "name": "20V Brushless reciprocating saw",
+    "nameZh": "20V 无刷马刀锯",
+    "aliases": [
+      "马刀锯",
+      "往复锯",
+      "20V无刷马刀锯",
+      "200303MT",
+      "reciprocating saw"
+    ],
+    "quality": "待确认(配件与装柜口径)",
+    "fields": [
+      {
+        "key": "model",
+        "label": "型号 / SKU",
+        "labelEn": "Model / SKU",
+        "en": "200303MT | 20V Brushless reciprocating saw (bare tool)",
+        "zh": "200303MT ｜ 20V 无刷往复锯（裸机，不含电池与充电器）",
+        "status": "ok",
+        "src": [
+          "RFQ - AC + DC reciprocating saw.xlsx（脱敏）",
+          "20V",
+          "Model nr factory"
+        ]
+      },
+      {
+        "key": "tech",
+        "label": "技术参数",
+        "labelEn": "Technical Specifications",
+        "en": "Voltage: 20V; Brushless motor: 4820; Reciprocating frequency: 3000±10% RPM; Stroke: 26MM; Cutting capacity: Wood 110MM, Aluminum 12MM, Steel 8MM; Vibration: ah,B 10.33 m/s² (K = 1.5 m/s²), ah,M 8.32 m/s² (K = 1.5 m/s²); Noise: LpA 82 dB(A) (K = 5 dB), LWA 90 dB(A) (K = 5 dB); Stepless speed regulation; Fully balanced gearbox; Tool-free quick blade change; Adjustable base plate angle; LED worklight",
+        "zh": "电压 20V；无刷电机 4820；往复频率 3000±10% 次/分；行程 26 毫米；切割能力：木材 110 毫米、铝 12 毫米、钢 8 毫米；振动：ah,B 10.33 m/s²（K=1.5）、ah,M 8.32 m/s²（K=1.5）；噪声：LpA 82 dB(A)（K=5）、LWA 90 dB(A)（K=5）；无极调速；全平衡齿轮箱；快换夹头；底板角度可调；带 LED 灯",
+        "status": "ok",
+        "src": [
+          "20V 无刷马刀锯报价表.xls（脱敏）",
+          "Sheet1",
+          "SPECIFICATION"
+        ]
+      },
+      {
+        "key": "material",
+        "label": "材质",
+        "labelEn": "Material / Blade",
+        "en": "Housing: soft rubber thin handle; Blade: SK5 blade + bimetal blade (accessories); Battery platform: 20V own platform",
+        "zh": "手柄：软包胶细手柄；锯片：SK5 锯片 + 双金属锯片（配件）；电池平台：自有 20V 平台",
+        "status": "ok",
+        "src": [
+          "20V 无刷马刀锯报价表.xls（脱敏）",
+          "Sheet1",
+          "SPECIFICATION"
+        ]
+      },
+      {
+        "key": "size",
+        "label": "尺寸",
+        "labelEn": "Size",
+        "en": "Product body size not specified; Mail box: 36.8*15.3*7.8 cm; Master carton: 47.4*37.8*18 cm",
+        "zh": "产品本体尺寸原文未给出；邮购盒 36.8 × 15.3 × 7.8 厘米；外箱 47.4 × 37.8 × 18 厘米",
+        "status": "todo",
+        "src": [
+          "RFQ - AC + DC reciprocating saw.xlsx（脱敏）",
+          "20V",
+          "Packing requirement"
+        ],
+        "note": "产品本体尺寸未给出，仅有包装尺寸"
+      },
+      {
+        "key": "weight",
+        "label": "重量 / 净重",
+        "labelEn": "Weight / Net weight",
+        "en": "Approx. 1.9 kg (bare tool); Approx. 2 kg with packaging; Master carton NW/GW: 11.5/12.5 kg",
+        "zh": "裸机约 1.9 千克；含包装约 2 千克；外箱净/毛重 11.5/12.5 千克",
+        "status": "ok",
+        "src": [
+          "RFQ - AC + DC reciprocating saw.xlsx（脱敏）",
+          "20V",
+          "Tool weight"
+        ],
+        "note": "净重（结构化数值）：1.9 kg（裸机）"
+      },
+      {
+        "key": "feature",
+        "label": "配件",
+        "labelEn": "Included accessories",
+        "en": "1x bimetal blade (RFQ 20V 表) / SK5 blade + bimetal blade (报价表) — 待确认",
+        "zh": "1 根双金属锯片（RFQ 表）／1 根 SK5 锯片 + 1 根双金属锯片（报价表）—— 口径待确认",
+        "status": "todo",
+        "src": [
+          "20V 无刷马刀锯报价表.xls（脱敏）",
+          "Sheet1",
+          "配件"
+        ],
+        "note": "⚠ 冲突：RFQ 标配 1 根双金属锯片（SK5 为加价选项），报价表标配 2 根，须人工确认",
+        "conflict": true
+      },
+      {
+        "key": "package",
+        "label": "包装 / 箱规",
+        "labelEn": "Package / Carton",
+        "en": "MAIL BOX; pcs per Master carton: 6; Mail box: 36.8*15.3*7.8 cm; Out carton: 47.4*37.8*18 cm; NW/GW: 12.5/11.5 kg (见冲突说明)",
+        "zh": "邮购盒；每箱 6 件；邮购盒 36.8 × 15.3 × 7.8 厘米；外箱 47.4 × 37.8 × 18 厘米；净/毛重标注 11.5/12.5 千克",
+        "status": "todo",
+        "src": [
+          "RFQ - AC + DC reciprocating saw.xlsx（脱敏）",
+          "20V",
+          "Packing requirement"
+        ],
+        "note": "⚠ 冲突：两文件箱规尺寸一致，但装柜量口径不同（4836/10416/11040 pcs vs 848/1757/2060 箱），须人工确认",
+        "conflict": true
+      },
+      {
+        "key": "cert",
+        "label": "认证",
+        "labelEn": "Certificate",
+        "en": "CE; Compliant to PAH / RoHS / REACH (self-declaration)",
+        "zh": "CE；符合 PAH / RoHS / REACH（自我声明）",
+        "status": "ok",
+        "src": [
+          "RFQ - AC + DC reciprocating saw.xlsx（脱敏）",
+          "20V",
+          "Certification"
+        ]
+      },
+      {
+        "key": "warranty",
+        "label": "保修",
+        "labelEn": "Warranty",
+        "en": "Period of 3 years",
+        "zh": "3 年",
+        "status": "ok",
+        "src": [
+          "RFQ - AC + DC reciprocating saw.xlsx（脱敏）",
+          "20V",
+          "Warranty"
+        ]
+      },
+      {
+        "key": "hscode",
+        "label": "HS 编码",
+        "labelEn": "HS Code",
+        "en": "8467229000",
+        "zh": "8467229000",
+        "status": "ok",
+        "src": [
+          "RFQ - AC + DC reciprocating saw.xlsx（脱敏）",
+          "20V",
+          "Hscode"
+        ]
+      },
+      {
+        "key": "qa",
+        "label": "复核备注",
+        "labelEn": "QA Note",
+        "en": "两文件规格参数一致；配件（1 根 vs 2 根锯片）与装柜口径存在冲突；价格/客户/供应商信息已脱敏。",
+        "zh": "两文件规格参数一致；配件（1 根 vs 2 根锯片）与装柜口径存在冲突；价格/客户/供应商信息已脱敏。",
+        "status": "ok",
+        "src": [
+          "20V 无刷马刀锯报价表.xls（脱敏）",
+          "Sheet1",
+          "Review Remark"
+        ]
+      }
+    ]
+  }
+];
+// ---------- 检索（模拟混合检索：关键词 + 字符 n-gram） ----------
+const STOP = new Set(["的","是","什","么","什么","多少","多有","有","和","吗","请","呢","啊","在","把","这","这个","那个","产品","个","些","哪些","等级","级","一下","请问","告诉","分别","相关","信息","情况","有没有","是否","怎样","怎么样","哪","如何","the","this","that","a","an","is","are","do","does","of","for","to","in","with","what","how","it","please","about","and","the","product","some","any"]);
+
+// 只产生「英文/数字词」与「中文 2-gram」,不产生中文单字。
+// 单字(如 产/品)极易误命中字段标签(产品特性/品牌),是 RAG 检索噪声的主要来源。
+function tokenize(q){
+  q = String(q).toLowerCase().trim();
+  const out = [];
+  const latin = q.match(/[a-z0-9]+/g) || [];
+  latin.forEach(t=>{ if(!STOP.has(t) && t.length>0) out.push(t); });
+  const han = (q.match(/[\u4e00-\u9fa5]+/g) || []).join("");
+  for(let i=0;i+1<han.length;i++){
+    const bg = han[i]+han[i+1];
+    if(!STOP.has(bg)) out.push(bg);
+  }
+  // 覆盖 3 字及以上中文关键词(如 多功能、调节范围)
+  (q.match(/[\u4e00-\u9fa5]{3,}/g)||[]).forEach(seg=>{ if(!STOP.has(seg) && seg.length<=6) out.push(seg); });
+  return [...new Set(out)];
+}
+
+function chunkText(p,f){
+  return [f.label,f.labelEn,f.en,f.zh,p.name,p.nameZh,...p.aliases].join(" ").toLowerCase();
+}
+function labelText(f){ return (f.label+" "+f.labelEn).toLowerCase(); }
+
+function retrieve(query, topK=3){
+  const toks = tokenize(query);
+  const scored = [];
+  PRODUCTS.forEach(p=>p.fields.forEach(f=>{
+    const label = labelText(f), full = chunkText(p,f);
+    const en = f.en.toLowerCase(), zh = f.zh;
+    let s = 0;
+    toks.forEach(t=>{
+      if(label.includes(t)) s += 5;
+      else if(en.includes(t) || zh.includes(t)) s += 2;
+      else if(p.aliases.some(a=>a.toLowerCase().includes(t))) s += 1.5;
+    });
+    // 长度惩罚，避免长字段天然占优
+    s = s / (1 + full.length*0.00035);
+    if(s>0) scored.push({p,f,score:s});
+  }));
+  scored.sort((a,b)=>b.score-a.score);
+  return {tokens:toks, hits:scored.slice(0,topK), top:scored[0]||null, all:scored};
+}
+
+// 用户问题是否明确指定了某个产品
+function detectProduct(query){
+  const q = query.toLowerCase();
+  let best=null,bestLen=0;
+  PRODUCTS.forEach(p=>{
+    [...p.aliases, p.id, p.name.toLowerCase(), p.nameZh].forEach(a=>{
+      if(q.includes(String(a).toLowerCase()) && String(a).length>bestLen){best=p;bestLen=String(a).length;}
+    });
+  });
+  return best;
+}
+
+function buildAnswer(query){
+  const {tokens,hits,top,all} = retrieve(query,3);
+  const THRESH = 2.2;
+  const res = {query,tokens,valid:false,rows:[],sources:[],notes:[],conflicts:[],hitMeta:[],answerText:""};
+
+  if(!top || top.score < THRESH){
+    res.answerText = "Not found in the uploaded documents. Please check with the factory.";
+    res.notFound = true;
+    return res;
+  }
+  res.valid = true;
+  const target = detectProduct(query);
+  // 意图识别（近似 Rerank）：若问题明确指向某一属性，只保留该字段
+  const intentMap = [
+    [/型号|sku|款号|model|编号/i,"model"],
+    [/hs\s*[- ]?\s*编码|hs\s*code|hscode|海关编码/i,"hscode"],
+    [/材料厚度|厚度范围|厚度规格|thickness/i,"spec"],
+    [/材质|材料|material/i,"material"], [/尺寸|大小|size|dimension/i,"size"],
+    [/重量|多重|净重|weight/i,"weight"], [/认证|证书|certificate|certification|\bgs\b|\bce\b/i,"cert"],
+    [/保修|质保|warranty/i,"warranty"], [/包装|箱规|彩盒|package|packing/i,"package"],
+    [/功能|组合|几合一|套装|件数|配件|锯片|孔径|孔数|量程|防水|深度|灵敏度|测距|functions?|features?/i,"feature"],
+    [/技术|精度|夹紧|调节|承重|负载|行程|切割|转速|振动|噪声|technical/i,"tech"],
+    [/复核|备注|qa|remark|note/i,"qa"]
+  ];
+  let intentKey = null;
+  for(const [re,key] of intentMap){ if(re.test(query)){ intentKey=key; break; } }
+  // 只保留相关度接近最高分的片段（≥最高分 45%），过滤别名带来的低分噪声
+  const cut = top.score * 0.45;
+  let pool = all.filter(h=>h.score>=cut);
+  // 先锁定目标产品，再做字段意图窄化，避免目标产品无该字段时回退到别的产品
+  if(target){
+    let tp = pool.filter(h=>h.p.id===target.id);
+    if(!tp.length) tp = all.filter(h=>h.p.id===target.id && h.score>=cut*0.3);
+    if(tp.length) pool = tp;
+  }
+  if(intentKey){ const narrowed = pool.filter(h=>h.f.key===intentKey); if(narrowed.length) pool=narrowed; }
+  const list = pool.slice(0,4);
+  const seen = new Set();
+  list.forEach(h=>{
+    const k = h.p.id+"|"+h.f.key;
+    if(seen.has(k)) return; seen.add(k);
+    res.rows.push({product:h.p.nameZh+" / "+h.p.name, item:h.f.label+" / "+h.f.labelEn,
+      zh:h.f.zh, en:h.f.en, status:h.f.status, src:h.f.src});
+    res.sources.push(`${h.f.src[0]} · ${h.f.src[1]} · ${h.f.src[2]}`);
+    if(h.f.note) res.notes.push(h.f.label+"："+h.f.note);
+    if(h.f.conflict) res.conflicts.push(h.p.name+"："+h.f.note);
+    res.hitMeta.push({label:h.f.label, product:h.p.nameZh, score:h.score.toFixed(2)});
+  });
+  return res;
+}
+
+// ---------- 渲染 ----------
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+
+function renderSide(){
+  document.getElementById("prodList").innerHTML = PRODUCTS.map(p=>
+    `<div class="prod-card" onclick="fillQ('${p.aliases[0]}的材质和尺寸')"><b>${esc(p.nameZh)}</b><span>${esc(p.name)} · ${p.id}</span></div>`).join("");
+  const examples = ["水平尺的材质是什么？","万向棘轮组套有多少件？","20V 马刀锯的 HS 编码？","金属探测器防水深度多少？","家具运输滚轮组套的承重？","这个产品的 IP 等级是多少？"];
+  document.getElementById("chips").innerHTML = examples.map(e=>`<span class="chip" onclick="fillQ('${e.replace(/'/g,"\\'")}')">${esc(e)}</span>`).join("");
+}
+function fillQ(t){document.getElementById("q").value=t;document.getElementById("q").focus();}
+
+function send(){
+  const q = document.getElementById("q").value.trim();
+  if(!q) return;
+  const msgs = document.getElementById("msgs");
+  msgs.insertAdjacentHTML("beforeend",`<div class="msg user"><div class="who">我</div><div class="bubble">${esc(q)}</div></div>`);
+  document.getElementById("q").value="";
+  const r = buildAnswer(q);
+  let html = `<div class="msg bot"><div class="who">助手 · 已检索 ${r.tokens.length} 个词元</div><div class="bubble">`;
+  // 检索过程
+  html += `<details class="steps"><summary>🔎 查看检索过程（命中 ${r.hitMeta.length} 个片段）</summary><div class="body">`;
+  r.hitMeta.forEach(m=>{html+=`<div class="chunk"><div class="meta">${esc(m.product)} · ${esc(m.label)} · 相关度 ${m.score}</div></div>`;});
+  if(!r.hitMeta.length) html += `<div class="chunk">无命中片段（相关度低于阈值）</div>`;
+  html += `</div></details>`;
+  if(r.notFound){
+    html += `<div class="notfound" style="margin-top:8px">${esc(r.answerText)}</div>`;
+    html += `<div class="verify">📌 资料中没有该信息，系统未做任何推测。请向工厂确认后再对外使用。</div>`;
+  }else{
+    html += `<table><thead><tr><th>Item</th><th>中文</th><th>English (原文)</th><th>Source</th></tr></thead><tbody>`;
+    r.rows.forEach(row=>{
+      const badge = row.status==="ok"?"":row.status==="none"?'<span class="pill none">Not specified</span>':'<span class="pill todo">待确认</span>';
+      html+=`<tr><td>${esc(row.item)} ${badge}</td><td>${esc(row.zh)}</td><td>${esc(row.en)}</td><td class="src">${esc(row.src[0])}<br>${esc(row.src[1])} · ${esc(row.src[2])}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+    if(r.conflicts.length) r.conflicts.forEach(c=>{html+=`<div class="conflict">⚠ 资料冲突（已并列，须人工确认）：${esc(c)}</div>`;});
+    if(r.notes.length) r.notes.forEach(n=>{html+=`<div class="verify">📌 ${esc(n)}</div>`;});
+    html += `<div class="verify">✅ 以上仅来自已上传资料片段。材质/认证等对外使用前请人工复核原文与版本。</div>`;
+  }
+  html += `</div></div>`;
+  msgs.insertAdjacentHTML("beforeend",html);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function renderKB(){
+  document.getElementById("kbContent").innerHTML = PRODUCTS.map(p=>{
+    let rows = p.fields.map(f=>{
+      const src=`${f.src[0]}<br><span style="color:#9ca3af">${esc(f.src[1])} · ${esc(f.src[2])}</span>`;
+      const badge = f.status==="ok"?'<span class="pill ok">已确认</span>':f.status==="none"?'<span class="pill none">Not specified</span>':'<span class="pill todo">待确认</span>';
+      return `<tr><td>${esc(f.label)} ${badge}</td><td>${esc(f.zh)}</td><td>${esc(f.en)}</td><td class="src">${src}</td></tr>`;
+    }).join("");
+    return `<div class="card"><div class="kb-head"><div><h2>${esc(p.nameZh)} <span class="pill ok">${p.id}</span></h2><p class="sub" style="margin:2px 0 0">${esc(p.name)} · 共 ${p.fields.length} 个字段切片</p></div></div>
+      <table class="kv"><thead><tr><th>字段</th><th>中文</th><th>English（原文逐字引用）</th><th>来源</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join("");
+}
+
+function renderGap(){
+  const gaps = [
+  [
+    "HS Code 大幅补齐，仍有 13 款待确认",
+    "本轮新增 20V 无刷马刀锯（8467229000）与探测器两款（9013809000）已提供 HS Code；其余 13 款仍为「待确认」，报关与合规须逐款补齐。"
+  ],
+  [
+    "本轮新增 4 款产品",
+    "557218-HNK1 万向棘轮组套、581645-HNK1 可调节高度工作凳、554584-HNK1 家具运输滚轮组套、200303MT 20V 无刷马刀锯已脱敏入库；另为 DET-A / DET-B 补全功能、防水深度与 HS Code。"
+  ],
+  [
+    "新增两处未闭环冲突",
+    "① 557218 套装内容 31 件 vs 改版 38 件、重量 447 g（Project 旧版）vs 354 g（RFQ 修订版）；② 200303MT 标配 1 根双金属锯片 vs 1 根 SK5 + 1 根双金属锯片，以及装柜口径不一致。demo 已并列展示并标人工确认。"
+  ],
+  [
+    "此前两处冲突已闭环",
+    "多功能锤装箱数确认为 8（Assortment=10 作废）；螺丝刀套装净重按款式 B 的 686 g 取值（522/483.3 g 作废）。"
+  ],
+  [
+    "认证信息缺口",
+    "水平尺、垫块、钻孔套件、塞尺、打孔钳、压线钳、家具运输滚轮组套均无认证记录；557218 需补可持续发展认证；探测器与 20V 马刀锯已有认证口径。证书编号与有效期仍需确认。"
+  ],
+  [
+    "材质待定项",
+    "护膝保护盖 PVC「to be defined」、橡胶锤壳体球墨铸铁「to be specified」、557218 套筒材质表述差异；探测器两款材质原文 Not specified，均待工厂确认。"
+  ],
+  [
+    "产品本体尺寸部分缺失",
+    "20V 无刷马刀锯仅有邮购盒与外箱尺寸，无本体尺寸；水平尺、垫块仅有装箱数，无外箱尺寸与净毛重。"
+  ],
+  [
+    "Item no. / 对外 SKU 口径",
+    "甲板钻孔套件、探测器、塞尺无原厂 Item no.；水平尺、多功能锤、557218 型号列含两个编号，需确认对外主 SKU。"
+  ],
+  [
+    "占位值与排除文件",
+    "询价表 999 / 9999 占位已剔除；本轮 VDE 电工工具包 BOM、成本核算单、形式发票、报价单、PO/标签流程表、PDS-CRD 进度模板、装柜计算器均含商业敏感或无产品规格，已排除，仅提取脱敏后的通用合规口径。"
+  ],
+  [
+    "版本与来源追溯",
+    "建议在清洗数据中补充统一 Version / 日期 / 页码字段，并新增本轮 4 款产品到 product_list.json，便于统一维护与回溯。"
+  ]
+];
+  document.getElementById("gapContent").innerHTML = gaps.map((g,i)=>
+    `<div class="gap-item"><b>${i+1}. ${esc(g[0])}</b><span>${esc(g[1])}</span></div>`).join("");
+}
+
+// ---------- 测试 ----------
+const TESTS = [
+  {
+    "q": "水平尺的材质是什么？",
+    "expectField": "material",
+    "expectProduct": "555121-HNK1",
+    "label": "正常检索 · 材质"
+  },
+  {
+    "q": "垫块的尺寸是多少？",
+    "expectField": "size",
+    "expectProduct": "560511-HNK1",
+    "label": "正常检索 · 尺寸"
+  },
+  {
+    "q": "多功能锤有哪些认证？",
+    "expectField": "cert",
+    "expectProduct": "557214-HNK1",
+    "label": "正常检索 · 认证"
+  },
+  {
+    "q": "What is the weight of the spirit level?",
+    "expectField": "weight",
+    "expectProduct": "555121-HNK1",
+    "label": "英文提问 · 重量"
+  },
+  {
+    "q": "多功能锤的包装数量确认是多少？",
+    "expectField": "package",
+    "expectProduct": "557214-HNK1",
+    "label": "口径修正 · 包装已确认 8"
+  },
+  {
+    "q": "Does the spacer have a GS certificate?",
+    "expectField": "cert",
+    "expectProduct": "560511-HNK1",
+    "expectNone": true,
+    "label": "认证为空 · Not specified"
+  },
+  {
+    "q": "这个产品的 IP 等级是多少？",
+    "expectNotFound": true,
+    "label": "越权信息 · Not found"
+  },
+  {
+    "q": "水平尺的保修期是多久？",
+    "expectField": "warranty",
+    "expectProduct": "555121-HNK1",
+    "label": "保修 · 双语"
+  },
+  {
+    "q": "垫块的材料厚度是多少？",
+    "expectField": "spec",
+    "expectProduct": "560511-HNK1",
+    "label": "厚度规格 · 数字"
+  },
+  {
+    "q": "护膝 568151 的材质和认证？",
+    "expectField": "material",
+    "expectProduct": "568151",
+    "label": "护膝 · 材质"
+  },
+  {
+    "q": "甲板钻孔套件的重量是多少？",
+    "expectField": "weight",
+    "expectProduct": "2707-2070",
+    "label": "钻孔套件 · 重量"
+  },
+  {
+    "q": "顶杆 582153 有哪些认证？",
+    "expectField": "cert",
+    "expectProduct": "582153",
+    "label": "顶杆 · 认证"
+  },
+  {
+    "q": "塞尺组合的包装箱规是多少？",
+    "expectField": "package",
+    "expectProduct": "FEELER",
+    "label": "塞尺 · 箱规"
+  },
+  {
+    "q": "可换头橡胶锤 574588 的材质是什么？",
+    "expectField": "material",
+    "expectProduct": "574588",
+    "label": "橡胶锤 · 材质"
+  },
+  {
+    "q": "太阳能压线钳套装的认证？",
+    "expectField": "cert",
+    "expectProduct": "2088-HNK1-2707",
+    "expectNone": true,
+    "label": "压线钳 · 证书为空"
+  },
+  {
+    "q": "金属探测器的尺寸和重量？",
+    "expectField": "size",
+    "expectProduct": "DET-B",
+    "label": "探测器 · 尺寸"
+  },
+  {
+    "q": "顶杆的 HS 编码是什么？",
+    "expectField": "hscode",
+    "expectProduct": "582153",
+    "label": "新增字段 · HS Code"
+  },
+  {
+    "q": "旋转打孔钳的型号 SKU 是多少？",
+    "expectField": "model",
+    "expectProduct": "2085-HNK1-2707",
+    "label": "SKU 变更 · 2085-HNK1-2707"
+  },
+  {
+    "q": "螺丝刀套装 554436 的重量是多少？",
+    "expectField": "weight",
+    "expectProduct": "554436",
+    "label": "口径修正 · 净重 686g"
+  },
+  {
+    "q": "Does the spirit level have a CE certificate?",
+    "expectField": "cert",
+    "expectProduct": "555121-HNK1",
+    "expectNone": true,
+    "label": "英文 · 认证为空"
+  },
+  {
+    "q": "万向棘轮组套的材质是什么？",
+    "expectField": "material",
+    "expectProduct": "557218-HNK1",
+    "label": "新增 · 557218 材质"
+  },
+  {
+    "q": "万向棘轮组套的套装内容是多少件？",
+    "expectField": "feature",
+    "expectProduct": "557218-HNK1",
+    "expectConflict": true,
+    "label": "新增 · 31/38 件与重量冲突并列"
+  },
+  {
+    "q": "可调节高度工作凳的承重是多少？",
+    "expectField": "tech",
+    "expectProduct": "581645-HNK1",
+    "label": "新增 · 581645 技术参数"
+  },
+  {
+    "q": "家具运输滚轮组套的重量是多少？",
+    "expectField": "weight",
+    "expectProduct": "554584-HNK1",
+    "label": "新增 · 554584 重量"
+  },
+  {
+    "q": "家具运输滚轮组套有哪些认证？",
+    "expectField": "cert",
+    "expectProduct": "554584-HNK1",
+    "expectNone": true,
+    "label": "新增 · 554584 认证为空"
+  },
+  {
+    "q": "20V 无刷马刀锯的 HS 编码是多少？",
+    "expectField": "hscode",
+    "expectProduct": "200303MT",
+    "label": "新增 · 200303MT HS Code"
+  },
+  {
+    "q": "20V 无刷马刀锯的行程和切割能力？",
+    "expectField": "tech",
+    "expectProduct": "200303MT",
+    "label": "新增 · 200303MT 技术参数"
+  },
+  {
+    "q": "马刀锯的配件清单是什么？",
+    "expectField": "feature",
+    "expectProduct": "200303MT",
+    "expectConflict": true,
+    "label": "新增 · 配件冲突并列"
+  },
+  {
+    "q": "金属探测器的防水深度是多少？",
+    "expectField": "feature",
+    "expectProduct": "DET-B",
+    "label": "补全 · DET-B 防水 3 米"
+  },
+  {
+    "q": "多功能探测器的 HS 编码是多少？",
+    "expectField": "hscode",
+    "expectProduct": "DET-A",
+    "label": "补全 · DET-A HS Code"
+  }
+];
+function runTests(){
+  let pass=0, citeOk=0;
+  const rows = TESTS.map((t,i)=>{
+    const r = buildAnswer(t.q);
+    let ok = false, why="";
+    if(t.expectNotFound){ ok = r.notFound===true; why = ok?"正确拒绝回答文档外信息":"不应给出答案"; }
+    else{
+      const LABELS = {material:["材质"],size:["尺寸"],cert:["认证"],weight:["重量"],warranty:["保修"],
+        package:["包装"],tech:["技术"],spec:["厚度"],hscode:["HS"],model:["型号"],qa:["复核"],
+        feature:["功能","套装内容","配件","探测深度","防水深度","Set contents","accessories"]};
+      const hasField = r.rows.some(row=>row.item.toLowerCase().includes(t.expectField)) ||
+        r.rows.some(row=>(LABELS[t.expectField]||[]).some(k=>row.item.includes(k)));
+      ok = r.valid && hasField;
+      if(t.expectProduct) ok = ok && detectProduct(t.q)?.id===t.expectProduct;
+      if(t.expectConflict) ok = ok && r.conflicts.length>0;
+      if(t.expectNone) ok = ok && r.rows.some(row=>row.status==="none");
+      why = ok?"命中正确字段":"字段/产品未命中";
+    }
+    const cite = r.notFound ? true : r.rows.every(row=>row.src && row.src[0]);
+    if(ok) pass++; if(cite) citeOk++;
+    const ans = r.notFound ? r.answerText : r.rows.map(x=>`${x.zh}${x.en}`).join(" / ");
+    return `<tr><td>${i+1}. ${esc(t.label)}<br><span class="src">${esc(t.q)}</span></td>
+      <td>${esc(ans).slice(0,160)}</td>
+      <td class="${ok?'pass':'fail'}"><b>${ok?'✅ 正确':'❌ 错误'}</b><br><span class="src">${esc(why)}</span></td>
+      <td class="${cite?'pass':'fail'}">${cite?'✅':'❌'}</td>
+      <td class="src">${ok?(t.expectNotFound?'无（正确拒答）':t.expectConflict?'冲突并列':t.expectNone?'Not specified':'正常引用'):'需检查分段/提示词'}</td></tr>`;
+  }).join("");
+  document.getElementById("testStats").innerHTML = `
+    <div class="stat"><b>${TESTS.length}</b><span>测试总数</span></div>
+    <div class="stat"><b class="pass">${pass}</b><span>回答正确</span></div>
+    <div class="stat"><b class="pass">${citeOk}</b><span>引用准确</span></div>
+    <div class="stat"><b class="${pass===TESTS.length?'pass':'fail'}">${Math.round(pass/TESTS.length*100)}%</b><span>正确率（实测）</span></div>`;
+  document.getElementById("testResults").innerHTML = `<table><thead><tr><th>用例</th><th>AI 答案（节选）</th><th>是否正确</th><th>引用准确</th><th>错误类型 / 修改方法</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ---------- 导航 & 初始化 ----------
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById("view-"+b.dataset.view).classList.add("active");
+}));
+
+
+// ---------- 通用合规口径（独立参考视图，不进入 RAG 检索）----------
+const GLOSSARY = {
+  "认证类型": {
+    "desc": "认证性质与适用口径（来源：重要信息/认证类型.xlsx，已脱敏）",
+    "rows": [
+      [
+        "CE",
+        "欧盟准入（适用品类时强制）",
+        "厂家自我声明，清关合规"
+      ],
+      [
+        "RoHS",
+        "有害物质管控（仅限电子电气）",
+        "测试报告为主"
+      ],
+      [
+        "GS（含 VDE-GS、VPA-GS）",
+        "德国自愿",
+        "第三方，消费者信任，适合五金工具"
+      ],
+      [
+        "VDE",
+        "机构安全标志，偏电气元器件",
+        "认可度高，可叠加 GS"
+      ],
+      [
+        "TUV-Mark",
+        "TÜV 机构自愿认证标",
+        "范围广，看证书内容"
+      ],
+      [
+        "Quality Approved Mark",
+        "自愿质量标识",
+        "耐用、品质加分"
+      ]
+    ]
+  },
+  "包装方式": {
+    "desc": "包装方式中英对照（来源：重要信息/包装方式.xlsx，已剔除系统占位行与内部 ID）",
+    "rows": [
+      [
+        "MAIL BOX",
+        "邮购盒"
+      ],
+      [
+        "WINDOW COLOR BOX",
+        "开窗彩盒"
+      ],
+      [
+        "COLOR BOX",
+        "彩盒"
+      ],
+      [
+        "NUETRAL BOX",
+        "中性纸盒"
+      ],
+      [
+        "BROWN BOX WITH COLOR STICKER",
+        "棕色箱+彩贴"
+      ],
+      [
+        "BLISTER CARD",
+        "插卡"
+      ],
+      [
+        "DOUBLE BLISTER/ CLAMSHELL",
+        "双泡壳"
+      ],
+      [
+        "SKIN CARD",
+        "吸卡"
+      ],
+      [
+        "SANDWICH PACKING",
+        "三明治包装"
+      ],
+      [
+        "POLYBAG",
+        "塑料袋"
+      ],
+      [
+        "POLYBAG WITH COLOR STICKER",
+        "塑料袋彩贴"
+      ],
+      [
+        "POLYBAG W/ HEADER CARD",
+        "塑料袋+头卡"
+      ],
+      [
+        "HEAD CARD",
+        "头卡"
+      ],
+      [
+        "TIE ON CARD",
+        "绑卡"
+      ],
+      [
+        "SLEEVE CARD",
+        "彩套"
+      ],
+      [
+        "BANDEROLE",
+        "彩套"
+      ],
+      [
+        "COLOR STICKER",
+        "彩贴"
+      ],
+      [
+        "foil sticker",
+        "彩贴"
+      ],
+      [
+        "CARTON AND STICKER",
+        "外箱加彩贴"
+      ],
+      [
+        "SHRINK AND STICKER",
+        "热收缩彩贴"
+      ],
+      [
+        "COLOR SHEET SHRINK",
+        "彩卡内衬热收缩"
+      ],
+      [
+        "color sheet with polybag",
+        "彩卡内衬+塑料袋"
+      ],
+      [
+        "DISPLAY BOX",
+        "展示盒"
+      ],
+      [
+        "HANGTAG",
+        "吊片"
+      ],
+      [
+        "BULK",
+        "散装"
+      ]
+    ]
+  },
+  "产品类别": {
+    "desc": "产品分类代码字典（来源：重要信息/产品类别.xlsx，已剔除跟单系统专用行与内部 ID）",
+    "rows": [
+      [
+        "HT",
+        "DIY hand tools",
+        "手工具类"
+      ],
+      [
+        "PT",
+        "Power Tools",
+        "电动工具"
+      ],
+      [
+        "EP",
+        "Electrical products",
+        "白电/黑电产品"
+      ],
+      [
+        "MAE",
+        "Machine Equipment",
+        "机械设备"
+      ],
+      [
+        "EBS",
+        "ECOLEVEL",
+        "竹木水平尺系列"
+      ],
+      [
+        "MIX",
+        "MIX tools",
+        "混装货代码"
+      ],
+      [
+        "SE",
+        "security/ safety",
+        "安全用品"
+      ],
+      [
+        "PC",
+        "personal care",
+        "个人防护"
+      ],
+      [
+        "SPP",
+        "spare parts",
+        "配件"
+      ],
+      [
+        "PKG",
+        "packing",
+        "包装材料"
+      ],
+      [
+        "HD",
+        "Household",
+        "家居用品"
+      ],
+      [
+        "GD",
+        "Garden",
+        "花园产品"
+      ],
+      [
+        "OC",
+        "Outdoor & Camping",
+        "户外和野营产品"
+      ],
+      [
+        "CB",
+        "Car & Bicycle",
+        "自行车及汽配"
+      ],
+      [
+        "TY",
+        "Toys & Games",
+        "儿童玩具"
+      ],
+      [
+        "SPT",
+        "Sport & Fitness",
+        "运动产品"
+      ],
+      [
+        "PE",
+        "Pet products",
+        "宠物类"
+      ],
+      [
+        "KT",
+        "Kitchen",
+        "厨房用品"
+      ],
+      [
+        "BRM",
+        "BATHROOM PRODUCTS",
+        "浴室用品"
+      ],
+      [
+        "BB",
+        "Infant & Babycare",
+        "母婴用品"
+      ],
+      [
+        "BQF",
+        "BBQ & Firepit",
+        "烧烤及火炉"
+      ],
+      [
+        "ST",
+        "Stationery",
+        "文具"
+      ],
+      [
+        "DA",
+        "Decoration",
+        "工艺美术品"
+      ],
+      [
+        "TX",
+        "Textile product",
+        "服装纺织品"
+      ],
+      [
+        "ME",
+        "Medical care",
+        "老年用品"
+      ],
+      [
+        "FT",
+        "Festival Product",
+        "节日用品"
+      ]
+    ]
+  },
+  "测试项目": {
+    "desc": "化学 / 物理 / 电子测试项目清单（来源：重要信息 测试类 xlsx，已剔除占位项与重复项）",
+    "rows": [
+      [
+        "化学 · 受限物质",
+        "PAHS、邻苯、SCCP、MCCP、有机锡、Pb、Cd、甲酰胺、BPA、AP、APEO、AZO、DMFA、DMFU、氯酚、Quinoline、COC、PFOA、PFOS、总硼、阻燃剂、HBCDD、镍释放、可提取重金属、致癌致敏"
+      ],
+      [
+        "化学 · 标准与限值",
+        "EN71-3、EN71-7、EN71-9 着色剂、EN71-12、LFGB、RoHS 十项、SVHC、包装指令、电池指令、PH值、甲醛（纺织/木头/释放量）、COC"
+      ],
+      [
+        "物理 · 可靠性",
+        "1.2m 跌落、300h/500h 老化、盐雾测试、高低温测试、防滑测试、稳定性测试、硬度、扭力、镀层测试、气味测试、材质分析、面料分析、CDF更新承重"
+      ],
+      [
+        "物理 · 色牢度/防水",
+        "水洗色牢度、光照色牢度、汗渍色牢度、布料防水测试、防水测试"
+      ],
+      [
+        "物理 · 运输与认证鉴定",
+        "海运鉴定、空运鉴定、UN38.3、71-1（机械物理）、71-2（易燃性）、GS 主证、GS 副证"
+      ],
+      [
+        "电子 · 标准",
+        "IEC 62133、IEC/EN 60335、IEC 62471、IEC 62368、IEC 60825、EN 62115"
+      ],
+      [
+        "电子 · 法规",
+        "ErP 指令、RED（欧盟无线电设备指令）、FCC、EMC、电池指令"
+      ]
+    ]
+  },
+  "电池类型": {
+    "desc": "常见电池型号字典（来源：重要信息/电池类型.xlsx，已剔除 Others 兜底项）",
+    "rows": [
+      [
+        "AA",
+        "5 号电池"
+      ],
+      [
+        "AAA",
+        "7 号电池"
+      ],
+      [
+        "9V",
+        "9V 方块电池"
+      ],
+      [
+        "CR2032",
+        "纽扣锂电池"
+      ],
+      [
+        "LR44",
+        "纽扣碱性电池"
+      ],
+      [
+        "D",
+        "1 号电池"
+      ],
+      [
+        "C",
+        "2 号电池"
+      ],
+      [
+        "Cell battery",
+        "单体电池"
+      ]
+    ]
+  }
+};
+function renderGloss(){
+  const kw = (document.getElementById("gq")?.value||"").trim().toLowerCase();
+  const cat = document.getElementById("gcat")?.value||"all";
+  const out = [];
+  Object.keys(GLOSSARY).forEach(name=>{
+    if(cat!=="all" && cat!==name) return;
+    const g = GLOSSARY[name];
+    const rows = g.rows.filter(r=>!kw || r.join(" ").toLowerCase().includes(kw));
+    if(!rows.length) return;
+    out.push(`<div style="margin-bottom:18px"><h3 style="font-size:15px;margin:0 0 3px">${esc(name)} <span class="pill ok">${rows.length} 条</span></h3><p class="sub" style="margin:0 0 8px">${esc(g.desc)}</p>
+      <table><thead><tr><th style="width:34%">条目</th><th>说明 / 对照</th></tr></thead><tbody>`+
+      rows.map(r=>`<tr><td><b>${esc(r[0])}</b>${r[2]?` <span class="src">${esc(r[1])}</span>`:""}</td><td>${esc(r[2]||r[1])}</td></tr>`).join("")+
+      `</tbody></table></div>`);
+  });
+  document.getElementById("glossContent").innerHTML = out.length ? out.join("") : `<div class="verify">未找到匹配的口径条目。</div>`;
+}
+
+renderSide(); renderKB(); renderGap(); renderGloss();
+
+
+</script>
+</body>
+</html>

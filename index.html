@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b34">
+<meta name="description" content="个人作品集：外贸产品资料 × AI 工作台 Product Desk —— 把散落的外贸 Excel、文档与法规，变成一座可查、可溯源、可评测的知识工作台。">
+<title>作品集 · 外贸产品 AI 工作台（Product Desk）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23123b34'/%3E%3Cpath d='M32 12l6 14 14 6-14 6-6 14-6-14-14-6 14-6z' fill='%23f0a17d'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f1e8;--paper:#fffdf8;--paper-2:#fbf8f1;--ink:#163a33;--ink-2:#2b5048;--muted:#63766f;--line:#e3ddd0;--line-2:#eee9de;--accent:#df653a;--accent-2:#c44f27;--accent-soft:#fbe8dd;--accent-ink:#a63f1d;--green:#137c6d;--green-soft:#dff1eb;--blue:#3f68a8;--blue-soft:#e5ecf8;--gold:#a87b2b;--gold-soft:#fbf0d8;--sh:0 1px 2px rgba(22,58,51,.04),0 12px 32px rgba(22,58,51,.06);--font:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Hiragino Sans GB","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2);text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(18,59,52,.94);backdrop-filter:blur(10px);color:#f6efe1;border-bottom:1px solid rgba(255,255,255,.08)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.nav .brand{display:flex;align-items:center;gap:10px;color:#fffaf0;font-weight:800;font-size:15px;letter-spacing:.4px;white-space:nowrap}
+.nav .brand i{display:inline-block;width:26px;height:26px;border-radius:8px;background:var(--accent);box-shadow:inset 0 0 0 3px rgba(255,255,255,.16)}
+.nav .brand small{font-family:var(--serif);font-size:10px;letter-spacing:2px;color:#f0a17d;font-weight:700;display:block;line-height:1.1;margin-top:1px}
+.nav .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav .links a{color:rgba(246,239,225,.82);font-size:13px;padding:6px 11px;border-radius:8px;white-space:nowrap}
+.nav .links a:hover{background:rgba(255,255,255,.08);color:#fff;text-decoration:none}
+.nav .cta{background:var(--accent);color:#fffaf0;font-weight:700;font-size:12.5px;padding:7px 14px;border-radius:9px;white-space:nowrap}
+.nav .cta:hover{background:var(--accent-2);text-decoration:none}
+/* hero */
+.hero{padding:64px 0 40px;background:linear-gradient(160deg,#123b34 0%,#0f2f29 60%,#0d2823 100%);color:#f6efe1;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-170px;top:-150px;width:560px;height:560px;border-radius:50%;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 60px rgba(255,255,255,.025),0 0 0 130px rgba(255,255,255,.018)}
+.hero .wrap{position:relative;z-index:1}
+.eyebrow{display:block;font-family:var(--serif);font-size:11px;letter-spacing:2.4px;color:#f0a17d;font-weight:700}
+.hero h1{margin:12px 0 0;font-size:46px;line-height:1.2;letter-spacing:-1px;font-weight:800;color:#fffaf0}
+.hero .role{margin:10px 0 0;font-size:14.5px;color:rgba(246,239,225,.78);letter-spacing:.4px}
+.hero .lede{margin:16px 0 0;max-width:800px;font-size:16.5px;line-height:1.85;color:rgba(246,239,225,.88)}
+.hero .lede b{color:#ffd9bf}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#f6efe1}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:11px;border:1px solid transparent;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fffaf0}.btn.primary:hover{background:var(--accent-2);text-decoration:none}
+.btn.ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22);color:#fffaef}.btn.ghost:hover{background:rgba(255,255,255,.12);text-decoration:none}
+.btn.line{background:transparent;border-color:var(--line);color:var(--accent-2)}.btn.line:hover{background:var(--accent-soft);text-decoration:none}
+.hero-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px}
+.hero-fact{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:16px;padding:14px 16px}
+.hero-fact strong{display:block;font-family:var(--serif);font-size:26px;line-height:1.2;color:#fff6e6}
+.hero-fact span{display:block;font-size:11.5px;color:rgba(246,239,225,.62);margin-top:3px}
+/* main */
+.main{padding:8px 0 40px}
+.section{padding:44px 0 0}
+.sec-head{margin-bottom:18px}
+.sec-head .k{font-family:var(--serif);font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:700}
+.sec-head h2{margin:5px 0 0;font-size:27px;letter-spacing:-.4px;line-height:1.35;font-weight:800}
+.sec-head p{margin:6px 0 0;color:var(--muted);font-size:13.5px;max-width:860px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:24px 26px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kv{margin:0}
+.kv dt{font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--accent-ink);margin-top:14px}
+.kv dt:first-child{margin-top:0}
+.kv dd{margin:3px 0 0;color:var(--ink-2);font-size:14px;line-height:1.8}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.step{position:relative;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:16px 14px 14px}
+.step .n{font-family:var(--serif);font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px}
+.step h3{margin:6px 0 0;font-size:15px;line-height:1.4;font-weight:800}
+.step p{margin:6px 0 0;font-size:11.8px;line-height:1.65;color:var(--muted)}
+.step .tag{margin-top:10px;display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--green-soft);color:var(--green)}
+.versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.ver{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--sh)}
+.ver .vt{font-family:var(--serif);font-size:11px;letter-spacing:1.4px;color:var(--accent);font-weight:700}
+.ver h3{margin:6px 0 0;font-size:17px;font-weight:800}
+.ver p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.75}
+.ver ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.85;color:var(--ink-2)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:var(--sh)}
+.kpi .label{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--muted)}
+.kpi .val{font-family:var(--serif);font-size:29px;line-height:1.2;margin-top:6px;font-weight:700}
+.kpi .val small{font-size:13px;font-family:var(--font);font-weight:600;color:var(--muted);margin-left:4px}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.shot{margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:var(--sh)}
+.shot figcaption{padding:10px 4px 0;font-size:12.5px;color:var(--muted);line-height:1.7}
+.shot figcaption b{color:var(--ink-2)}
+figure.wide{margin:0 0 18px}
+table.metrics{width:100%;border-collapse:collapse;font-size:13.5px}
+table.metrics th{text-align:left;font-size:11px;letter-spacing:.6px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.metrics td{padding:10px 10px;border-bottom:1px dashed var(--line-2)}
+table.metrics tr:last-child td{border-bottom:0}
+table.metrics .up{color:var(--green);font-weight:700}
+table.metrics .flat{color:var(--muted)}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--sh)}
+.box h3{margin:0 0 10px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.box h3 i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.box ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.9;color:var(--ink-2)}
+.box li{margin:4px 0}
+.qa{border-bottom:1px dashed var(--line-2);padding:12px 0}
+.qa:last-child{border-bottom:0}
+.qa strong{display:block;font-size:14px}
+.qa p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.8}
+.demo-qa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}
+.browser{background:#0f2a25;border:1px solid #2c5d50;border-radius:14px;padding:10px 10px 0;box-shadow:var(--sh)}
+.browser .bar{display:flex;align-items:center;gap:6px;padding:0 4px 8px}
+.browser .bar i{width:9px;height:9px;border-radius:50%;background:#2f6d60;display:inline-block}
+.browser .bar i:first-child{background:#df653a}
+.browser .bar span{margin-left:8px;font-size:11px;color:#9fb6ae;font-family:var(--serif);letter-spacing:.5px}
+.browser img{display:block;width:100%;border-radius:8px;margin-bottom:0}
+.qcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--sh)}
+.qcard .q{font-size:13.5px;font-weight:800;color:var(--ink)}
+.qcard .a{margin-top:8px;font-size:14.5px;color:var(--ink);background:var(--green-soft);border-radius:12px;padding:12px 14px;line-height:1.7}
+.qcard .a b{color:var(--green)}
+.qcard .src{margin-top:10px;font-size:12px;color:var(--muted)}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tool{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:22px 24px;display:flex;flex-direction:column;gap:8px;transition:transform .18s,border-color .18s}
+.tool:hover{transform:translateY(-2px);border-color:var(--accent)}
+.tool .num{font-family:var(--serif);font-size:12px;color:var(--accent);font-weight:700;letter-spacing:1px}
+.tool h3{margin:0;font-size:19px;font-weight:800;line-height:1.4}
+.tool p{margin:0;font-size:13px;color:var(--muted);line-height:1.8}
+.tool .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tag{font-size:11px;font-weight:700;padding:2px 9px;border-radius:6px;background:var(--green-soft);color:var(--green)}
+.tag.acc{background:var(--accent-soft);color:var(--accent-ink)}
+.tag.blue{background:var(--blue-soft);color:var(--blue)}
+.tag.gold{background:var(--gold-soft);color:var(--gold)}
+.tool .open{margin-top:auto;padding-top:10px;font-size:12.5px;font-weight:700;color:var(--accent-2)}
+.about{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}
+.about h3{margin:0 0 8px;font-size:15px;font-weight:800}
+.about ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.9;color:var(--ink-2)}
+.about .kv{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;font-size:13.5px}
+.about .kv dt{color:var(--muted)}
+.about .kv dd{margin:0;color:var(--ink-2);font-weight:600}
+.skill-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.skill{font-size:12px;font-weight:600;padding:4px 11px;border-radius:8px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-2)}
+.timeline{margin:0;padding:0;list-style:none}
+.timeline li{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line-2);font-size:13.5px;line-height:1.8}
+.timeline li:last-child{border-bottom:0}
+.timeline .t{flex:0 0 58px;font-family:var(--serif);font-size:12px;color:var(--accent-2);font-weight:700;padding-top:2px}
+.note{background:var(--gold-soft);border:1px solid #ecd9ab;color:#6b5320;border-radius:14px;padding:14px 18px;font-size:13px;line-height:1.8}
+.note b{color:#5b4414}
+.contact-band{margin-top:44px;background:linear-gradient(150deg,#123b34,#0f2f29);border-radius:22px;color:#f6efe1;padding:34px 36px;display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
+.contact-band h2{margin:0;font-size:26px;color:#fffaf0}
+.contact-band p{margin:6px 0 0;color:rgba(246,239,225,.78);font-size:13.5px}
+.contact-band .ways{display:flex;flex-wrap:wrap;gap:10px}
+.foot{margin-top:40px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.9;text-align:center}
+.foot b{color:var(--ink-2)}
+@media (max-width:900px){.hero h1{font-size:34px}.hero-facts{grid-template-columns:repeat(2,1fr)}.grid2,.versions,.kpis,.tools,.about,.demo-qa{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr 1fr}.wrap{padding:0 18px}.nav .links{display:none}}
+@media (max-width:540px){.flow,.grid3{grid-template-columns:1fr}.hero h1{font-size:30px}}
+@media print{.nav{position:static}.hero{background:#123b34!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.section{padding-top:22px;break-inside:avoid-page}.card,.kpi,.box,.ver,.tool{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i><span>作品集<small>PORTFOLIO · 2026</small></span></a>
+    <div class="links">
+      <a href="#about">关于我</a>
+      <a href="#case">主线案例</a>
+      <a href="#data">数据资产</a>
+      <a href="#graph">知识图谱</a>
+      <a href="#qa">可溯源问答</a>
+      <a href="#quality">评测</a>
+      <a href="#workbenches">四个工作台</a>
+    </div>
+    <a class="cta" href="resume.html">简历页 ↗</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow">P R O D U C T   P O R T F O L I O   ·   2 0 2 6</span>
+    <h1>作品集</h1>
+    <p class="role">国际商务本科（2027 届）｜ 外贸业务 × 数据分析 × AI 应用</p>
+    <p class="lede">把散落在外贸 Excel、图片与文档里的 <b>17 款产品资料 + 48 份外部资料</b>，变成一座<b>可查、可溯源、可评测</b>的知识工作台——<b>外贸产品 AI 工作台（Product Desk）</b>。</p>
+    <div class="chips">
+      <span class="chip">英语 CET-6 · BEC 中级</span>
+      <span class="chip">阿里国际站操盘官</span>
+      <span class="chip">助理国际贸易师</span>
+      <span class="chip">法语 TCF B1</span>
+    </div>
+    <div class="hero-cta">
+      <a class="btn primary" href="#case">看主线案例 ↓</a>
+      <a class="btn ghost" href="case-product-desk.html">一页作品集（含 6 张截图）→</a>
+      <a class="btn ghost" href="resume.html">打开简历工作台 →</a>
+      <a class="btn ghost" href="assets/resume.txt" download>下载简历（TXT）</a>
+    </div>
+    <div class="hero-facts">
+      <div class="hero-fact"><strong>17 款 + 48 份</strong><span>脱敏产品 + 外部资料</span></div>
+      <div class="hero-fact"><strong>70</strong><span>编译知识页 · 70 引用 · 246 互链</span></div>
+      <div class="hero-fact"><strong>150 · 456</strong><span>知识图谱节点 · 关系边</span></div>
+      <div class="hero-fact"><strong>23 / 23</strong><span>固定题库评测 · 100 分</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="main"><div class="wrap">
+
+  <section class="section" id="about">
+    <div class="sec-head"><span class="k">01 · ABOUT ME</span><h2>关于我</h2><p>一条主线：把外贸业务里真实存在的问题，做成可以演示、可以验收的 AI 产品。</p></div>
+    <div class="about">
+      <div class="card">
+        <h3>教育背景与实践经历</h3>
+        <ul>
+          <li><b>国际商务本科（2023.09–2027.06）</b><br>核心课程：国际贸易实务、市场营销、外贸单证、SimTrade；多次获评三好学生 / 优秀班干部，累计 5 次奖学金（专业前 10%）；班级学习委员。</li>
+          <li><b>教育科技公司 · 校园推广大使（2025.03–2026.04）</b><br>顾问式客户开发与客户台账：沉淀有效意向线索 200+，回访覆盖率 100%；搭建 10 人校园推广团队，协助团队超额 12% 完成推广 KPI。</li>
+          <li><b>科技公司 · 新媒体运营实习生（2025.07–2025.09）</b><br>每周输出运营分析报表；数据驱动设计迭代使互动率 +15%，完播率 +30%，播放量由均值 2000 提升至 10000（环比 +400%）。</li>
+          <li><b>品牌出海企划案 · 项目负责人（2026.01–2026.03）</b><br>top20 竞品 × 3 个月数据调研（30 页调研表），识别 15–20 美元同质化价格带；输出差异化定价与海外销售策略、8 套英文卖点文案与 5 版客户开发信。</li>
+        </ul>
+        <h3 style="margin-top:16px">技能与证书</h3>
+        <div class="skill-grid">
+          <span class="skill">国际贸易实务 / 外贸单证</span>
+          <span class="skill">竞品分析与差异化定价</span>
+          <span class="skill">客户开发与线索跟进</span>
+          <span class="skill">新媒体运营与数据分析</span>
+          <span class="skill">Excel 数据透视 / VLOOKUP</span>
+          <span class="skill">阿里国际站操盘官（业务 + 运营）</span>
+          <span class="skill">ChatGPT 辅助运营</span>
+          <span class="skill">AI 知识库与提示词实践</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>联系方式</h3>
+        <dl class="kv">
+          <dt>求职方向</dt><dd>外贸业务 / 运营 / 管培</dd>
+          <dt>联系方式</dt><dd>为保护隐私，手机号与邮箱不在公开页面展示；可通过投递平台或面试沟通获取。</dd>
+        </dl>
+        <h3 style="margin-top:18px">荣誉与证书</h3>
+        <ul>
+          <li>全国英语词汇竞赛 全国一等奖（2024.07）</li>
+          <li>国际贸易大赛 校二等奖（2026.04）</li>
+          <li>阿里国际站操盘官（业务岗 + 运营岗）、助理国际贸易师、计算机二级、C1</li>
+          <li>英语 CET-6 / BEC 中级；法语 TCF B1</li>
+        </ul>
+        <div class="hero-cta" style="margin-top:14px">
+          <a class="btn line" href="resume.html">打开简历工作台（带 AI 助理）→</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="case">
+    <div class="sec-head"><span class="k">02 · THE MAIN CASE</span><h2>主线案例：外贸产品 AI 工作台（Product Desk）</h2><p>用真实的外贸产品资料，先用单文件 Demo 验证需求，再升级成全栈知识工作台。</p></div>
+    <div class="grid2">
+      <div class="card"><dl class="kv">
+        <dt>目标用户</dt><dd>外贸 / 产品团队（业务员、采购、跟单、产品经理）</dd>
+        <dt>高频场景</dt><dd>客户问某个型号的材质、尺寸、认证、HS 编码、装箱数；新人接手一个品类要先翻十几份 Excel 与文档。</dd>
+        <dt>现有做法</dt><dd>按文件夹命名的产品资料 + 一堆 Excel（装柜表、成本表、产品清单）+ 图片；同一字段两份来源还会打架（557218 的 31 vs 38 件、447 vs 354 g）。</dd>
+      </dl></div>
+      <div class="card"><dl class="kv">
+        <dt>核心问题</dt><dd>资料散、版本多、原文为空（Not specified）时最容易被「编」；答案没有出处，不敢发客户。</dd>
+        <dt>目标（可验收）</dt><dd>输入产品名 / 型号 / 字段问题，30 秒内拿到<b>带来源引用与状态</b>（明确 / 待确认 / Not specified）的答案。</dd>
+        <dt>本项目的一句话</dt><dd>把「翻文件找答案」变成「问问题拿答案 + 看证据」。</dd>
+      </dl></div>
+    </div>
+    <div class="flow" style="margin-top:16px">
+      <div class="step"><span class="n">01</span><h3>资料中心</h3><p>17 款产品 + 5 份合规字典 + 口径/缺口 + 48 份外部资料，共 72 条资料统一入库，原始层只读。</p><span class="tag">72 份资料</span></div>
+      <div class="step"><span class="n">02</span><h3>编译式 Wiki</h3><p>确定性编译：每页有关键要点、来源证据与互链；空值写 Not specified，不推断。</p><span class="tag">70 页 · 246 互链</span></div>
+      <div class="step"><span class="n">03</span><h3>知识图谱</h3><p>从编译产物抽取节点与边（内链 / 来源 / 主题 / 类型），G6 聚类图 + 结构视图。</p><span class="tag">150 节点 · 456 边</span></div>
+      <div class="step"><span class="n">04</span><h3>可溯源问答</h3><p>证据检索 → 受约束生成（内网网关 deepseek-v4-flash）→ 引用联动；证据不足拒答。</p><span class="tag">引用 · 拒答 · 降级</span></div>
+      <div class="step"><span class="n">05</span><h3>可重放评估</h3><p>23 题固定题库（含 3 道无答案题）、7 个评估器、基线 / 优化两轮、回归门。</p><span class="tag">23 / 23 · 100 分</span></div>
+    </div>
+    <div class="versions">
+      <div class="ver"><div class="vt">V0 · 需求验证</div><h3>外贸产品资料知识库 RAG Demo</h3><p>单文件离线版：17 款脱敏产品、字段回指「文件 · Sheet · Field」、中英双语。</p><ul><li>30 条测试用例（正常 / 英文 / 口径修正 / 越权 / 冲突）</li><li>10 条数据缺口 + 2 处未闭环冲突并列展示</li><li>5 类合规口径字典（认证 / 包装 / 类别 / 测试 / 电池）</li><li>浏览器直接打开，无需服务器</li></ul></div>
+      <div class="ver"><div class="vt">V1.1 · 工程升级</div><h3>外贸产品 AI 知识库（Product Desk）</h3><p>同一批产品资料 + 48 份外部资料接入全栈 LLM Wiki：编译 Wiki + 图谱 + 可溯源问答 + 评测。</p><ul><li>70 个知识页 / 70 来源引用 / 246 互链 / 4 主题</li><li>150 节点 · 456 边知识图谱</li><li>23 题固定题库 + 7 维评估器：23 / 23 通过，100 分</li><li>49 / 49 接口测试 · typecheck · build 全部通过</li></ul></div>
+    </div>
+    <p style="margin:12px 0 0;font-size:12.5px;color:var(--muted)">技术栈：Next.js 16 · React 19 · TypeScript · Tailwind 4 · AntV G6（前端）｜ Fastify 5 · better-sqlite3 · Node 24（后端）｜ pnpm workspace 单仓 ｜ 内网 AI 网关 Messages 协议 /v1/messages。</p>
+  </section>
+
+  <section class="section" id="data">
+    <div class="sec-head"><span class="k">03 · DATA ASSETS</span><h2>数据资产：72 份资料 → 70 个知识页</h2><p>下面每个数字都由本机跑出来的文件 / 报告计算，不是示意数据。</p></div>
+    <div class="kpis">
+      <div class="kpi"><div class="label">产品知识资产</div><div class="val">70<small>个 Wiki 知识页</small></div><div class="sub">17 款产品 + 5 份合规字典 + 口径/缺口 + 48 份外部资料</div></div>
+      <div class="kpi"><div class="label">可追溯性</div><div class="val">70 · 246<small>来源引用 · 互链</small></div><div class="sub">每页都有来源证据与互链；空值写 Not specified</div></div>
+      <div class="kpi"><div class="label">知识图谱</div><div class="val">150 · 456<small>节点 · 关系边</small></div><div class="sub">4 类节点、4 类语义边，无孤儿边、无自环</div></div>
+      <div class="kpi"><div class="label">工程质量</div><div class="val">49 / 49<small>接口测试</small></div><div class="sub">另有 typecheck、生产构建全部通过</div></div>
+      <div class="kpi"><div class="label">问答评测</div><div class="val">100<small>/ 100 质量分</small></div><div class="sub">23 题全部通过（基线 20 / 23 · 97.9 分 · 检索命中 85% → 100%）</div></div>
+      <div class="kpi"><div class="label">真实数据资产</div><div class="val">30 · 10 · 2<small>测试用例 · 缺口 · 冲突</small></div><div class="sub">越权信息、Not specified、冲突检测全部覆盖</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="graph">
+    <div class="sec-head"><span class="k">03 · KNOWLEDGE GRAPH</span><h2>知识图谱：看得见的关系</h2><p>4 个主题簇：产品 37 页 · 运维 18 页 · 合规 14 页 · 资料治理 1 页。</p></div>
+    <figure class="shot wide"><a href="assets/04-graph.jpg" target="_blank" rel="noopener"><img src="assets/04-graph.jpg" alt="知识图谱" loading="lazy"></a><figcaption><b>知识图谱</b> · 150 节点 / 456 边（内链 246 / 来源 70 / 主题 70 / 类型 70）；G6 聚类图 + 结构视图，支持搜索、筛选、点击聚焦。点击图片可放大。</figcaption></figure>
+  </section>
+
+  <section class="section" id="qa">
+    <div class="sec-head"><span class="k">03 · TRACEABLE QA</span><h2>可溯源问答：每个答案都能追到原文</h2><p>答案由内网 AI 网关 deepseek-v4-flash 基于检索证据生成，带引用编号；证据不足直接拒答，未配置模型时回退本地检索。</p></div>
+    <div class="demo-qa">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span>Product Desk · Agent 智能问答</span></div>
+        <a href="assets/05-ask.jpg" target="_blank" rel="noopener"><img src="assets/05-ask.jpg" alt="可溯源问答界面" loading="lazy"></a>
+      </div>
+      <div>
+        <div class="qcard">
+          <div class="q">问：RoHS 里镉的限值是多少？</div>
+          <div class="a"><b>答：</b>RoHS 中镉（Cd）的限值为 0.01%（100 ppm）<b>[1]</b>。</div>
+          <div class="src">引用 [1] → ext-47-rohs《RoHS 法规要求概述（限值 · 适用范围 · 供应商措施）》｜ 70 页检索 / 49 命中 / 6 条采用</div>
+        </div>
+        <div class="box" style="margin-top:14px">
+          <h3><i style="background:var(--green)"></i>四步机制</h3>
+          <ul>
+            <li>证据检索：本地加权检索，只取命中的真实片段</li>
+            <li>受约束生成：内网 AI 网关 deepseek-v4-flash（/v1/messages）</li>
+            <li>引用联动：答案角标 [n] 与证据卡一一对账</li>
+            <li>拒答 / 降级：证据不足直接拒答；模型不可用回退本地检索</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="quality">
+    <div class="sec-head"><span class="k">03 · QUALITY</span><h2>质量与评测：用可复现的数字说话</h2><p>七维指标矩阵（23 题、7 个评估器、串行执行、固定评估时间 EVAL_NOW=2026-08-16T12:00:00Z）。</p></div>
+    <div class="card" style="overflow-x:auto"><table class="metrics">
+      <thead><tr><th>指标</th><th>基线</th><th>优化后</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>回答完成 answer_completed</td><td>100%</td><td>100%</td><td class="flat">23 / 23 给出完整回答或诚实拒答</td></tr>
+        <tr><td>检索命中 retrieval_hit</td><td>85%</td><td class="up">100% ▲ +15pt</td><td>20 道可答题目命中期望知识页（基线 17 / 20）</td></tr>
+        <tr><td>证据覆盖 evidence_coverage</td><td>100%</td><td>100%</td><td class="flat">答案覆盖题目要求的关键语义</td></tr>
+        <tr><td>引用有效 citation_valid</td><td>100%</td><td>100%</td><td class="flat">引用真实存在、可回溯到 raw 源文件</td></tr>
+        <tr><td>忠实于证据 answer_faithful</td><td>100%</td><td>100%</td><td class="flat">回答角标 [n] 与引用一一对账，不超出证据</td></tr>
+        <tr><td>异常稳健 input_robust</td><td>100%</td><td>100%</td><td class="flat">噪声输入、纯标点输入均稳健处理</td></tr>
+        <tr><td>诚实拒答 no_answer_honest</td><td>100%</td><td>100%</td><td class="flat">3 道无答案题（汇率 / 报价单 / 纯标点）全部诚实拒答</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="box"><h3><i style="background:var(--green)"></i>已通过的质量闸门</h3><ul>
+        <li>接口测试：49 / 49 通过（node:test）</li>
+        <li>全仓 TypeScript 类型检查：通过</li>
+        <li>生产构建：通过（Next.js 16 Turbopack）</li>
+        <li>评估回归：regressionFree = true，7 项指标无回退</li>
+        <li>可复现自检：两次运行逐条打分 SHA-256 一致</li>
+      </ul></div>
+      <div class="box"><h3><i style="background:var(--accent)"></i>诚实边界</h3><ul>
+        <li>问答已接入内网 AI 网关 deepseek-v4-flash；未配置时自动回退本地检索</li>
+        <li>23 题产品与合规题库为本轮手工构建，样本量有限，不等于全面准确率</li>
+        <li>48 份外部资料中有 2 份扫描件未提取到文本层（待 OCR，属于视觉证据范围）</li>
+        <li>数据已脱敏；所有结果须人工复核，不自动报价</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="section" id="workbenches">
+    <div class="sec-head"><span class="k">04 · FOUR WORKBENCHES</span><h2>四个工作台，一条主线</h2><p>不是四个并列的作品，而是一个故事的四个角色：问题与数据 → 方案与工程证据 → 关于我 → 过程与方法。</p></div>
+    <div class="tools">
+      <a class="tool" href="kb-demo.html">
+        <span class="num">01 · 问题与数据</span>
+        <h3>外贸产品资料知识库（RAG Demo）</h3>
+        <p>真实脱敏的 17 款产品资料：字段带来源、双语展示、缺口与冲突并列；单文件离线、浏览器直接打开。</p>
+        <span class="tags"><span class="tag">17 款产品</span><span class="tag acc">30 条测试</span><span class="tag gold">10 条缺口</span></span>
+        <span class="open">打开工作台 →</span>
+      </a>
+      <a class="tool" href="case-product-desk.html">
+        <span class="num">02 · 方案与工程证据</span>
+        <h3>外贸产品 AI 知识库（Product Desk）</h3>
+        <p>编译式 Wiki、知识图谱、可溯源问答（内网网关 deepseek-v4-flash）与 23 题评测；72 份资料 / 70 知识页 / 150 节点 / 456 关系 / 23 题 100 分、49 条接口测试。</p>
+        <span class="tags"><span class="tag blue">Next.js + Fastify</span><span class="tag">49 / 49 测试</span><span class="tag acc">23 / 23 评测</span></span>
+        <span class="open">打开一页作品集（含 6 张截图与评测数据）→</span>
+      </a>
+      <a class="tool" href="resume.html">
+        <span class="num">03 · 关于我</span>
+        <h3>个人简历工作台（个人作品集）</h3>
+        <p>个人主张、三段实习与实践经历、品牌出海企划案；带一个只基于本站公开资料回答的本地 AI 助理，可下载简历文字版。</p>
+        <span class="tags"><span class="tag">教育背景</span><span class="tag acc">实习与项目</span><span class="tag blue">技能证书</span></span>
+        <span class="open">打开简历工作台 →</span>
+      </a>
+      <a class="tool" href="study-workbench.html">
+        <span class="num">04 · 过程与方法</span>
+        <h3>DSH 30 天学习工作台</h3>
+        <p>30 天路线图、90 个可勾选任务、159 条资料库、每日复盘 / 错题本 / 间隔复习 / 周报；是我把项目一步步学出来的过程记录。</p>
+        <span class="tags"><span class="tag gold">30 天 · 4 周</span><span class="tag">90 任务</span><span class="tag acc">每日复盘</span></span>
+        <span class="open">打开学习工作台 →</span>
+      </a>
+    </div>
+    <div class="note" style="margin-top:16px"><b>说明：</b>Product Desk 是带后端服务的动态应用（本机 <code>http://localhost:3000</code> 运行）；这个网站呈现的是它的完整案例、截图与评测数据。其余三个工作台（RAG Demo、简历工作台、30 天学习工作台）均可直接在浏览器打开。</div>
+  </section>
+
+  <section class="section" id="next">
+    <div class="sec-head"><span class="k">05 · NEXT</span><h2>下一步</h2></div>
+    <div class="card"><ul class="timeline">
+      <li><span class="t">Day 26</span><div>扩大真实资料范围（客户要求、测试 / 认证、报价 / 成本说明、装柜数据），重跑 资料中心 → 编译 Wiki → 图谱 → 问答，记录 5 个真实工作问答与 2 处缺口。</div></li>
+      <li><span class="t">Day 27</span><div>用视觉模型对 5 张产品图 / 扫描件（含 2 份待 OCR 扫描件）做结构化提取，把至少 3 条接入证据链。</div></li>
+      <li><span class="t">Day 28</span><div>冻结 1 条主流程，修 3 个高优缺陷，重跑全量测试 / typecheck / build / 评估，写 release note 与验收包。</div></li>
+      <li><span class="t">Day 29</span><div>把本页压缩成 5 分钟讲述；生成 8 页 HTML 演示或 30–60 秒短片；做 2 轮演练并录音。</div></li>
+      <li><span class="t">Day 30</span><div>逐项验收打分、整理 README 索引、写 30 天复盘与下一个 30 天计划。</div></li>
+    </ul></div>
+  </section>
+
+  <div class="contact-band" id="contact">
+    <div>
+      <h2>联系我</h2>
+      <p>为保护隐私，手机号与邮箱不在公开页面展示 · 求职方向：外贸业务 / 运营 / 管培 · 可通过投递平台或面试沟通获取</p>
+    </div>
+    <div class="ways">
+      <a class="btn primary" href="case-product-desk.html">一页作品集 →</a>
+      <a class="btn ghost" href="resume.html">打开简历工作台 →</a>
+      <a class="btn ghost" href="assets/resume.txt" download>下载简历（TXT）</a>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>外贸产品 AI 工作台（Product Desk）</b> · 个人作品集 · 2026-12-23<br>
+    数据与截图来自本机真实运行；所有结果须人工复核，不自动报价。
+  </div>
+</div></main>
+</body>
+</html>
